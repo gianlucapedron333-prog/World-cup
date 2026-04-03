@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Debate Scorecard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#1a1a1a;background:#f5f4f0;min-height:100vh}
+.app{padding:1.5rem;max-width:780px;margin:0 auto}
+.topbar{display:flex;gap:8px;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap}
+.topbar h2{font-size:18px;font-weight:500;flex:1;min-width:0}
+.badge{font-size:12px;padding:3px 10px;border-radius:8px;border:0.5px solid #ccc;color:#666;cursor:pointer;white-space:nowrap;background:#fff}
+.badge:hover{background:#f0efeb}
+.badge.active{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+.card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.card-title{font-size:12px;font-weight:500;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.tab{font-size:13px;padding:5px 14px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#666;cursor:pointer}
+.tab:hover{background:#f0efeb}
+.tab.active{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+.tab.done{border-color:#639922;color:#3B6D11;background:#EAF3DE}
+.q-row{padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,0.1)}
+.q-row:last-child{border-bottom:none;padding-bottom:0}
+.q-label{font-size:14px;line-height:1.4;margin-bottom:6px;color:#1a1a1a}
+.q-meta{font-size:12px;color:#888;margin-bottom:8px}
+.btn-group{display:flex;gap:6px;flex-wrap:wrap}
+.btn-ans{font-size:13px;padding:5px 16px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#555;cursor:pointer}
+.btn-ans:hover{background:#f0efeb}
+.sel-A{background:#185FA5!important;border-color:#185FA5!important;color:#fff!important;font-weight:500}
+.sel-tie{background:#888780!important;border-color:#888780!important;color:#fff!important;font-weight:500}
+.sel-B{background:#993C1D!important;border-color:#993C1D!important;color:#fff!important;font-weight:500}
+.sel-yes{background:#3B6D11!important;border-color:#3B6D11!important;color:#fff!important;font-weight:500}
+.sel-no{background:#A32D2D!important;border-color:#A32D2D!important;color:#fff!important;font-weight:500}
+.input-field{font-size:13px;padding:6px 10px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a1a}
+.btn-primary{font-size:13px;padding:6px 16px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a1a;cursor:pointer}
+.btn-primary:hover{background:#f0efeb}
+.btn-danger{color:#dc2626}
+.spacer{height:.75rem}
+.login-box{max-width:420px;margin:2rem auto}
+.login-select{width:100%;margin-bottom:.5rem}
+.verdict-wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:1rem 0}
+.team-col{text-align:center;padding:.75rem;border-radius:12px;border:0.5px solid #ccc}
+.team-col.winner{border-width:2px;border-color:#185FA5}
+.team-col.winner-B{border-width:2px;border-color:#993C1D}
+.team-name{font-size:15px;font-weight:500;margin-bottom:4px}
+.team-pts{font-size:36px;font-weight:500}
+.vs-col{text-align:center;font-size:13px;color:#888;font-weight:500}
+.phase-verdict-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);font-size:13px}
+.phase-verdict-row:last-child{border-bottom:none}
+.pv-label{color:#666}
+.pv-badge{font-size:12px;padding:2px 10px;border-radius:8px;font-weight:500}
+.pv-A{background:#dbeafe;color:#1e40af}
+.pv-B{background:#fee4d8;color:#7c2d12}
+.pv-tie{background:#f0efeb;color:#555}
+.judge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.judge-card{background:#f5f4f0;border-radius:8px;padding:.75rem 1rem;border:0.5px solid rgba(0,0,0,0.1)}
+.judge-name-el{font-size:13px;font-weight:500;margin-bottom:6px}
+.macro-group{background:#f5f4f0;border-radius:12px;border:0.5px solid rgba(0,0,0,0.1);padding:.875rem 1rem;margin:4px 0}
+.macro-header{display:flex;align-items:center;gap:8px;margin-bottom:.625rem;flex-wrap:wrap}
+.macro-label{font-size:13px;font-weight:500;color:#555;flex:1}
+.macro-weight{font-size:11px;color:#888;background:#fff;padding:2px 8px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.1);white-space:nowrap}
+.macro-sub{padding:6px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.macro-sub:last-child{border-bottom:none;padding-bottom:0}
+.macro-sub-label{font-size:13px;flex:1;line-height:1.3;min-width:160px}
+.pts-pill{display:inline-block;font-size:13px;font-weight:500;padding:2px 12px;border-radius:8px;margin-left:6px}
+.pts-A{background:#dbeafe;color:#1e40af}
+.pts-tie{background:#f0efeb;color:#555}
+.pts-B{background:#fee4d8;color:#7c2d12}
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#ccc}
+.sync-dot.ok{background:#639922}
+.sync-dot.syncing{background:#f59e0b}
+.sync-dot.err{background:#dc2626}
+.loading{text-align:center;padding:3rem;color:#888;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="syncBar" style="font-size:12px;color:#888;margin-bottom:1rem;display:flex;align-items:center">
+    <span class="sync-dot" id="syncDot"></span><span id="syncLabel">Connecting…</span>
+  </div>
+  <div id="loginView"><div class="loading">Loading…</div></div>
+  <div id="mainView" style="display:none"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDaBNkRSDt1e6bHDhXjhDDzbrJrkf3cGHk",
+  authDomain: "comparative-evaluation-sheet.firebaseapp.com",
+  databaseURL: "https://comparative-evaluation-sheet-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "comparative-evaluation-sheet",
+  storageBucket: "comparative-evaluation-sheet.firebasestorage.app",
+  messagingSenderId: "614573921505",
+  appId: "1:614573921505:web:b39aa876e47be186cb93a0"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getDatabase(firebaseApp);
+const ROOT = 'debate_v6';
+
+// ── sync UI ────────────────────────────────────────────────────────────────
+function setSyncStatus(status) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncLabel');
+  if (status === 'ok')      { dot.className='sync-dot ok';      lbl.textContent='Synced'; }
+  else if (status==='sync') { dot.className='sync-dot syncing'; lbl.textContent='Saving…'; }
+  else                      { dot.className='sync-dot err';     lbl.textContent='Connection error'; }
+}
+
+// ── canonical phases ───────────────────────────────────────────────────────
+const PHASES = [
+  {id:'p1',name:'Prologue',questions:[
+    {id:'q1',type:'comparative',text:'Which team better highlighted the significance of the matter at hand?'},
+    {id:'q2',type:'comparative',text:'Which team better defined the terms and summarized its argumentative line?'},
+    {id:'q3',type:'comparative',text:'Which team had the best verbal communication?'},
+    {id:'q4',type:'comparative',text:'Which team had the best para-verbal and non verbal communication?'}
+  ]},
+  {id:'p2',name:'Argumentation pro and dialogue',questions:[
+    {id:'q5',type:'macro-triple',text:'Opening argument quality & communication',
+      subs:[
+        {id:'s1',text:'Did the disputant bring at least two relevant and solid/consistent arguments?',role:'pro-indicator'},
+        {id:'s2',text:'Did the disputant have good verbal, para-verbal and non verbal communication?',role:'pro-indicator'},
+        {id:'s3',text:'Did the Socratic dialogue properly question and analyze the thesis?',role:'cons-indicator'}
+      ]},
+    {id:'q6',type:'comparative',text:'Are the arguments still standing after the Socratic dialogue, or did it instil a reasonable doubt about those arguments?'},
+    {id:'q7',type:'comparative',text:'Which team better handled the exchange?'}
+  ]},
+  {id:'p3',name:'Argumentation cons and dialogue',questions:[
+    {id:'q8',type:'macro-triple',text:'Opening argument quality & communication',
+      subs:[
+        {id:'s4',text:'Did the disputant bring at least two relevant and solid/consistent arguments?',role:'cons-indicator'},
+        {id:'s5',text:'Did the disputant have good verbal, para-verbal and non verbal communication?',role:'cons-indicator'},
+        {id:'s6',text:'Did the Socratic dialogue properly question and analyze the thesis?',role:'pro-indicator'}
+      ]},
+    {id:'q9',type:'comparative',text:'Are the arguments still standing after the Socratic dialogue, or did it instil a reasonable doubt about those arguments?'},
+    {id:'q10',type:'comparative',text:'Which team better handled the exchange?'}
+  ]},
+  {id:'p4',name:'Rebuttal pro and defense',questions:[
+    {id:'q11',type:'macro-pair',text:'Rebuttal & coordination quality',
+      subs:[
+        {id:'s7',text:'Was the rebuttal punctual and incisive?',role:'pro-indicator'},
+        {id:'s8',text:'Was there good coordination between the members of the team?',role:'pro-indicator'}
+      ]},
+    {id:'q12',type:'comparative',text:'Are the crucial objections raised still standing after the defense, or did the defense of the thesis have a more convincing grip?'},
+    {id:'q13',type:'comparative',text:'Which team had the best verbal, para-verbal and non verbal communication?'}
+  ]},
+  {id:'p5',name:'Rebuttal cons and defense',questions:[
+    {id:'q14',type:'macro-pair-inv',text:'Rebuttal & coordination quality',
+      subs:[
+        {id:'s9',text:'Was the rebuttal punctual and incisive?',role:'cons-indicator'},
+        {id:'s10',text:'Was there good coordination between the members of the team?',role:'cons-indicator'}
+      ]},
+    {id:'q15',type:'comparative',text:'Are the crucial objections raised still standing after the defense, or did the defense of the thesis have a more convincing grip?'},
+    {id:'q16',type:'comparative',text:'Which team had the best verbal, para-verbal and non verbal communication?'}
+  ]},
+  {id:'p6',name:'Epilogue',questions:[
+    {id:'q17',type:'comparative',text:'Which team better synthesized the argumentative lines and valorized its own strong points?'},
+    {id:'q18',type:'comparative',text:'Which team delivered the most impactful and icastic final?'},
+    {id:'q19',type:'comparative',text:'Which team had the best verbal, para-verbal and non verbal communication?'}
+  ]}
+];
+
+const DEF_STATE = {
+  teamA: 'Pro', teamB: 'Cons',
+  phases: PHASES,
+  judges: ['Judge 1', 'Judge 2', 'Judge 3'],
+  answers: {}
+};
+
+// ── app state ──────────────────────────────────────────────────────────────
+let state = JSON.parse(JSON.stringify(DEF_STATE));
+let mode, currentJudge, currentPhaseIdx = 0, coordTab = 'results';
+let nextSId = 200, nextQId = 300;
+let initialized = false;
+
+// ── firebase save helpers ──────────────────────────────────────────────────
+function fbSet(path, value) {
+  setSyncStatus('sync');
+  return set(ref(db, ROOT + '/' + path), value)
+    .then(() => setSyncStatus('ok'))
+    .catch(() => setSyncStatus('err'));
+}
+function fbUpdate(path, value) {
+  setSyncStatus('sync');
+  return update(ref(db, ROOT + '/' + path), value)
+    .then(() => setSyncStatus('ok'))
+    .catch(() => setSyncStatus('err'));
+}
+function fbRemove(path) {
+  setSyncStatus('sync');
+  return remove(ref(db, ROOT + '/' + path))
+    .then(() => setSyncStatus('ok'))
+    .catch(() => setSyncStatus('err'));
+}
+
+// ── answer helpers ─────────────────────────────────────────────────────────
+function getAns(j, pi, qi) { return (state.answers[j] || {})[pi + '|' + qi]; }
+function getSubAns(j, pi, qi, si) { return (state.answers[j] || {})[pi + '|' + qi + '|' + si]; }
+
+function saveAns(judge, phaseId, qId, val) {
+  if (!state.answers[judge]) state.answers[judge] = {};
+  state.answers[judge][phaseId + '|' + qId] = val;
+  fbSet('answers/' + judge + '/' + phaseId + '_' + qId, val);
+}
+function saveSubAns(judge, phaseId, qId, sId, val) {
+  if (!state.answers[judge]) state.answers[judge] = {};
+  state.answers[judge][phaseId + '|' + qId + '|' + sId] = val;
+  fbSet('answers/' + judge + '/' + phaseId + '_' + qId + '_' + sId, val);
+}
+
+// ── macro logic ────────────────────────────────────────────────────────────
+function deriveMacro(judge, phaseId, q) {
+  const ans = q.subs.map(s => getSubAns(judge, phaseId, q.id, s.id));
+  if (ans.some(a => !a)) return null;
+  if (q.type === 'macro-triple') {
+    if (ans.every(a => a === 'yes') || ans.every(a => a === 'no')) return 'tie';
+    const proInds = q.subs.filter(s => s.role === 'pro-indicator');
+    const consInds = q.subs.filter(s => s.role === 'cons-indicator');
+    const anyProYes = proInds.some(s => getSubAns(judge, phaseId, q.id, s.id) === 'yes');
+    const allConsNo = consInds.every(s => getSubAns(judge, phaseId, q.id, s.id) === 'no');
+    const anyProNo = proInds.some(s => getSubAns(judge, phaseId, q.id, s.id) === 'no');
+    const anyConsYes = consInds.some(s => getSubAns(judge, phaseId, q.id, s.id) === 'yes');
+    if (anyProYes && allConsNo) return 'A';
+    if (anyProNo && anyConsYes) return 'B';
+    return 'tie';
+  }
+  if (q.type === 'macro-pair') { if (ans[0] === ans[1]) return 'tie'; return ans[0] === 'yes' ? 'A' : 'B'; }
+  if (q.type === 'macro-pair-inv') { if (ans[0] === ans[1]) return 'tie'; return ans[0] === 'yes' ? 'B' : 'A'; }
+  return null;
+}
+
+// ── scoring ────────────────────────────────────────────────────────────────
+function phaseSlots(judge, phase) {
+  let sA = 0, sB = 0, answered = 0;
+  phase.questions.forEach(q => {
+    let v = q.type === 'comparative' ? getAns(judge, phase.id, q.id) : deriveMacro(judge, phase.id, q);
+    if (!v) return;
+    answered++;
+    if (v === 'A') sA += 1; else if (v === 'B') sB += 1; else { sA += 0.5; sB += 0.5; }
+  });
+  if (!answered) return null;
+  return { sA, sB, answered, total: phase.questions.length, verdict: sA > sB ? 'A' : sB > sA ? 'B' : 'tie' };
+}
+function judgeTotal(judge) {
+  let pA = 0, pB = 0, ok = false;
+  state.phases.forEach(p => {
+    const ps = phaseSlots(judge, p); if (!ps) return; ok = true;
+    if (ps.verdict === 'A') pA += 1; else if (ps.verdict === 'B') pB += 1; else { pA += 0.5; pB += 0.5; }
+  });
+  return ok ? { A: pA, B: pB } : null;
+}
+function aggregatePhaseVerdict(phase) {
+  const results = state.judges.map(j => phaseSlots(j, phase)).filter(Boolean);
+  if (!results.length) return null;
+  let vA = 0, vB = 0, vT = 0;
+  results.forEach(r => { if (r.verdict === 'A') vA++; else if (r.verdict === 'B') vB++; else vT++; });
+  return { verdict: vA > vB ? 'A' : vB > vA ? 'B' : 'tie', judges: results.length, vA, vB, vT };
+}
+function aggregateTotal() {
+  const totals = state.judges.map(j => judgeTotal(j)).filter(Boolean);
+  if (!totals.length) return null;
+  return { A: totals.reduce((s, t) => s + t.A, 0) / totals.length, B: totals.reduce((s, t) => s + t.B, 0) / totals.length, judges: totals.length };
+}
+function winnerOf(sc) { if (!sc) return null; return sc.A > sc.B ? 'A' : sc.B > sc.A ? 'B' : 'tie'; }
+function verdictBadge(w) {
+  if (!w) return '';
+  if (w === 'A') return `<span class="pv-badge pv-A">${state.teamA}</span>`;
+  if (w === 'B') return `<span class="pv-badge pv-B">${state.teamB}</span>`;
+  return `<span class="pv-badge pv-tie">Tie</span>`;
+}
+function roleLabel(role) {
+  return role === 'pro-indicator'
+    ? `<span style="font-size:10px;background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:4px">pro indicator</span>`
+    : `<span style="font-size:10px;background:#fee4d8;color:#7c2d12;padding:1px 6px;border-radius:4px">cons indicator</span>`;
+}
+function fmtPts(n) { return n === Math.floor(n) ? n.toFixed(0) : n.toFixed(1); }
+
+// ── firebase sync ──────────────────────────────────────────────────────────
+function startSync() {
+  onValue(ref(db, ROOT), snapshot => {
+    const data = snapshot.val();
+    if (data) {
+      if (data.teamA) state.teamA = data.teamA;
+      if (data.teamB) state.teamB = data.teamB;
+      if (data.judges) state.judges = data.judges;
+      // rebuild answers from firebase flat keys
+      if (data.answers) {
+        state.answers = {};
+        Object.entries(data.answers).forEach(([judge, vals]) => {
+          state.answers[judge] = {};
+          Object.entries(vals).forEach(([key, val]) => {
+            // key uses _ as separator, convert back to | format
+            // single answer: phaseId_qId → phaseId|qId
+            // sub answer: phaseId_qId_sId → phaseId|qId|sId
+            const parts = key.split('_');
+            if (parts.length === 2) state.answers[judge][parts[0] + '|' + parts[1]] = val;
+            if (parts.length === 3) state.answers[judge][parts[0] + '|' + parts[1] + '|' + parts[2]] = val;
+          });
+        });
+      }
+    } else {
+      // first run: write defaults
+      fbSet('teamA', state.teamA);
+      fbSet('teamB', state.teamB);
+      fbSet('judges', state.judges);
+    }
+    setSyncStatus('ok');
+    if (!initialized) {
+      initialized = true;
+      renderLogin();
+    } else {
+      if (mode) renderMain();
+    }
+  }, err => { setSyncStatus('err'); });
+}
+
+// ── LOGIN ──────────────────────────────────────────────────────────────────
+function renderLogin() {
+  document.getElementById('loginView').innerHTML = `
+  <div class="card login-box">
+    <div class="card-title">Access the scorecard</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem">
+      <div>
+        <div style="font-size:12px;color:#888;margin-bottom:4px">Pro team name</div>
+        <input class="input-field" value="${state.teamA}" style="width:100%" oninput="window._setTeam('A',this.value)"/>
+      </div>
+      <div>
+        <div style="font-size:12px;color:#888;margin-bottom:4px">Cons team name</div>
+        <input class="input-field" value="${state.teamB}" style="width:100%" oninput="window._setTeam('B',this.value)"/>
+      </div>
+    </div>
+    <select class="input-field login-select" id="loginRole">
+      <option value="">— Select your role —</option>
+      <option value="coordinator">📋 Coordinator</option>
+      <option value="results">🏆 Results panel</option>
+      ${state.judges.map(j => `<option value="judge|${j}">⚖️ ${j}</option>`).join('')}
+    </select>
+    <div class="spacer"></div>
+    <button class="btn-primary" onclick="window._doLogin()" style="width:100%">Enter →</button>
+    <div class="spacer"></div>
+    <button class="btn-primary" style="font-size:12px;color:#888;width:100%" onclick="window._addJudge()">+ Add judge</button>
+  </div>`;
+}
+
+window._setTeam = (t, v) => {
+  if (t === 'A') { state.teamA = v; fbSet('teamA', v); }
+  else { state.teamB = v; fbSet('teamB', v); }
+};
+window._addJudge = () => {
+  const n = prompt('Judge name:'); if (!n || !n.trim()) return;
+  state.judges.push(n.trim());
+  fbSet('judges', state.judges);
+};
+window._doLogin = () => {
+  const v = document.getElementById('loginRole').value; if (!v) return;
+  if (v === 'coordinator') mode = 'coordinator';
+  else if (v === 'results') mode = 'results';
+  else { mode = 'judge'; currentJudge = v.split('|').slice(1).join('|'); }
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('mainView').style.display = 'block';
+  currentPhaseIdx = 0; renderMain();
+};
+window._logout = () => {
+  mode = null; currentJudge = null;
+  document.getElementById('loginView').style.display = 'block';
+  document.getElementById('mainView').style.display = 'none';
+  renderLogin();
+};
+
+function renderMain() {
+  if (mode === 'judge') renderJudge();
+  else if (mode === 'coordinator') renderCoordinator();
+  else renderResults();
+}
+
+// ── JUDGE ──────────────────────────────────────────────────────────────────
+function isPhaseDone(judge, phase) {
+  return phase.questions.every(q => q.type === 'comparative' ? !!getAns(judge, phase.id, q.id) : deriveMacro(judge, phase.id, q) !== null);
+}
+
+function renderJudge() {
+  const phase = state.phases[currentPhaseIdx];
+  const el = document.getElementById('mainView');
+  const n = phase.questions.length;
+  const phaseTabs = state.phases.map((p, i) => {
+    const done = isPhaseDone(currentJudge, p);
+    return `<button class="tab${i === currentPhaseIdx ? ' active' : ''}${done ? ' done' : ''}" onclick="window._setPhase(${i})">${p.name}</button>`;
+  }).join('');
+  const qRows = phase.questions.map((q, qi) => {
+    if (q.type.startsWith('macro')) return renderMacroQ(q, phase, n);
+    const ans = getAns(currentJudge, phase.id, q.id);
+    const btns = [['A', state.teamA], ['tie', 'Tie'], ['B', state.teamB]].map(([v, l]) =>
+      `<button class="btn-ans${ans === v ? ' sel-' + v : ''}" onclick="window._ans('${phase.id}','${q.id}','${v}')">${l}</button>`
+    ).join('');
+    return `<div class="q-row">
+      <div class="q-label">${q.text}</div>
+      <div class="q-meta">Slot ${qi + 1}/${n} · equal weight</div>
+      <div class="btn-group">${btns}</div>
+    </div>`;
+  }).join('');
+  const ps = phaseSlots(currentJudge, phase);
+  const preview = ps ? `<div style="margin-top:.75rem;padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1);font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <span style="color:#888">Phase so far:</span>
+    <span style="color:#185FA5;font-weight:500">${state.teamA} ${fmtPts(ps.sA)}</span>
+    <span style="color:#888">—</span>
+    <span style="color:#993C1D;font-weight:500">${state.teamB} ${fmtPts(ps.sB)}</span>
+    <span style="color:#888">(of ${ps.total} slots)</span>
+    ${ps.answered === ps.total ? verdictBadge(ps.verdict) : ''}
+  </div>` : '';
+  el.innerHTML = `
+    <div class="topbar">
+      <h2>⚖️ ${currentJudge}</h2>
+      <button class="badge" onclick="window._toggleSummary()">📊 Summary</button>
+      <button class="badge" onclick="window._logout()">← Change</button>
+    </div>
+    <div class="tabs">${phaseTabs}</div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem;flex-wrap:wrap">
+        <span style="font-size:16px;font-weight:500">${phase.name}</span>
+        <span style="font-size:12px;color:#888;background:#f5f4f0;padding:2px 10px;border-radius:8px">Phase worth 1 point</span>
+      </div>
+      ${qRows}${preview}
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${currentPhaseIdx > 0 ? `<button class="btn-primary" onclick="window._setPhase(${currentPhaseIdx - 1})">← Previous</button>` : ''}
+      ${currentPhaseIdx < state.phases.length - 1 ? `<button class="btn-primary" onclick="window._setPhase(${currentPhaseIdx + 1})">Next →</button>` : ''}
+    </div>
+    <div id="judgeSummary"></div>`;
+}
+
+function renderMacroQ(q, phase, totalQ) {
+  const verdict = deriveMacro(currentJudge, phase.id, q);
+  const vLabel = !verdict ? '<span style="font-size:12px;color:#888">pending…</span>' :
+    verdict === 'A' ? `<span class="pv-badge pv-A">${state.teamA}</span>` :
+    verdict === 'B' ? `<span class="pv-badge pv-B">${state.teamB}</span>` :
+    `<span class="pv-badge pv-tie">Tie</span>`;
+  const subRows = q.subs.map(s => {
+    const ans = getSubAns(currentJudge, phase.id, q.id, s.id);
+    const btns = [['yes', 'Yes'], ['no', 'No']].map(([v, l]) =>
+      `<button class="btn-ans${ans === v ? ' sel-' + v : ''}" style="font-size:12px;padding:4px 14px" onclick="window._subAns('${phase.id}','${q.id}','${s.id}','${v}')">${l}</button>`
+    ).join('');
+    return `<div class="macro-sub">
+      <div style="flex:1"><div class="macro-sub-label">${s.text} ${roleLabel(s.role)}</div></div>
+      <div class="btn-group" style="margin-left:8px">${btns}</div>
+    </div>`;
+  }).join('');
+  return `<div class="q-row">
+    <div class="macro-group">
+      <div class="macro-header">
+        <span class="macro-label">Macro-question · ${q.text}</span>
+        <span class="macro-weight">1/${totalQ} of phase</span>
+        ${vLabel}
+      </div>
+      ${subRows}
+    </div>
+  </div>`;
+}
+
+window._ans = (pi, qi, v) => { saveAns(currentJudge, pi, qi, v); renderJudge(); };
+window._subAns = (pi, qi, si, v) => { saveSubAns(currentJudge, pi, qi, si, v); renderJudge(); };
+window._setPhase = i => { currentPhaseIdx = i; renderJudge(); };
+window._toggleSummary = () => {
+  const el = document.getElementById('judgeSummary');
+  if (el && el.innerHTML) { el.innerHTML = ''; return; }
+  const rows = state.phases.map(p => {
+    const ps = phaseSlots(currentJudge, p);
+    return `<div class="phase-verdict-row">
+      <span class="pv-label">${p.name}</span>
+      ${ps ? `<span style="font-size:12px;color:#888">${fmtPts(ps.sA)}–${fmtPts(ps.sB)} slots</span>` : '<span></span>'}
+      ${ps && ps.answered === ps.total ? verdictBadge(ps.verdict) : '<span style="font-size:12px;color:#888">incomplete</span>'}
+      ${ps && ps.answered === ps.total ? `<span class="pts-pill ${ps.verdict === 'A' ? 'pts-A' : ps.verdict === 'B' ? 'pts-B' : 'pts-tie'}">${ps.verdict === 'A' ? '1 pt' : ps.verdict === 'B' ? '0 pts' : '0.5 pts'}</span>` : '<span></span>'}
+    </div>`;
+  }).join('');
+  const tot = judgeTotal(currentJudge); const w = winnerOf(tot);
+  if (el) el.innerHTML = `<div class="card" style="margin-top:1rem">
+    <div class="card-title">My summary</div>${rows}
+    <div style="margin-top:.75rem;padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1)">
+      <div style="font-size:12px;color:#888;margin-bottom:6px">My total (out of 6 points)</div>
+      <div style="display:flex;gap:16px;align-items:baseline">
+        <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#185FA5">${tot ? fmtPts(tot.A) : '—'}</div><div style="font-size:11px;color:#888">${state.teamA}</div></div>
+        <div style="font-size:16px;color:#888">vs</div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#993C1D">${tot ? fmtPts(tot.B) : '—'}</div><div style="font-size:11px;color:#888">${state.teamB}</div></div>
+      </div>
+      ${tot ? `<div style="font-size:13px;margin-top:6px">My verdict: <strong>${w === 'A' ? state.teamA : w === 'B' ? state.teamB : 'Tie'}</strong></div>` : ''}
+    </div>
+  </div>`;
+};
+
+// ── RESULTS ────────────────────────────────────────────────────────────────
+function renderResults() {
+  const el = document.getElementById('mainView');
+  const agg = aggregateTotal(); const w = winnerOf(agg);
+  const phaseRows = state.phases.map(p => {
+    const av = aggregatePhaseVerdict(p);
+    return `<div class="phase-verdict-row">
+      <span class="pv-label" style="font-size:14px">${p.name}</span>
+      ${av ? `<span style="font-size:12px;color:#888">${av.vA}–${av.vB}–${av.vT} judges</span>` : '<span></span>'}
+      ${av ? verdictBadge(av.verdict) : '<span style="color:#888;font-size:12px">no votes</span>'}
+      ${av ? `<span class="pts-pill ${av.verdict === 'A' ? 'pts-A' : av.verdict === 'B' ? 'pts-B' : 'pts-tie'}">${av.verdict === 'A' ? '1 pt' : av.verdict === 'B' ? '0 pts' : '0.5 pts'}</span>` : '<span></span>'}
+    </div>`;
+  }).join('');
+  const judgeCards = state.judges.map(j => {
+    const jt = judgeTotal(j); const jw = winnerOf(jt);
+    return `<div class="judge-card">
+      <div class="judge-name-el">${j}</div>
+      <div style="font-size:13px">${jt ? `<span style="color:#185FA5;font-weight:500">${fmtPts(jt.A)}</span> — <span style="color:#993C1D;font-weight:500">${fmtPts(jt.B)}</span>` : ' — '}</div>
+      <div style="font-size:12px;margin-top:4px;font-weight:500">${jt ? (jw === 'A' ? `<span style="color:#185FA5">${state.teamA}</span>` : jw === 'B' ? `<span style="color:#993C1D">${state.teamB}</span>` : '<span>Tie</span>') : 'in progress'}</div>
+    </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="topbar"><h2>🏆 Results</h2><button class="badge" onclick="window._logout()">← Back</button></div>
+    <div class="card">
+      <div class="card-title">Final verdict (avg across ${agg ? agg.judges : 0} judges · max 6 pts)</div>
+      <div class="verdict-wrap">
+        <div class="team-col${w === 'A' ? ' winner' : ''}">
+          <div class="team-name" style="color:#185FA5">${state.teamA}</div>
+          <div class="team-pts" style="color:#185FA5">${agg ? fmtPts(agg.A) : '—'}</div>
+          <div style="font-size:11px;color:#888">/ 6 pts</div>
+          ${w === 'A' ? '<div style="font-size:13px;margin-top:6px;color:#185FA5;font-weight:500">✓ Winner</div>' : ''}
+        </div>
+        <div class="vs-col">vs</div>
+        <div class="team-col${w === 'B' ? ' winner-B' : ''}">
+          <div class="team-name" style="color:#993C1D">${state.teamB}</div>
+          <div class="team-pts" style="color:#993C1D">${agg ? fmtPts(agg.B) : '—'}</div>
+          <div style="font-size:11px;color:#888">/ 6 pts</div>
+          ${w === 'B' ? '<div style="font-size:13px;margin-top:6px;color:#993C1D;font-weight:500">✓ Winner</div>' : ''}
+        </div>
+      </div>
+      ${(!agg || w === 'tie') ? '<div style="text-align:center;font-size:14px;color:#888;margin-top:.5rem">Tie</div>' : ''}
+    </div>
+    <div class="card"><div class="card-title">Verdict by phase</div>${phaseRows}</div>
+    <div class="card"><div class="card-title">Each judge\'s tally</div><div class="judge-grid">${judgeCards}</div></div>`;
+}
+
+// ── COORDINATOR ────────────────────────────────────────────────────────────
+function renderCoordinator() {
+  const el = document.getElementById('mainView');
+  let html = '';
+  if (coordTab === 'results') {
+    const agg = aggregateTotal(); const w = winnerOf(agg);
+    const phaseRows = state.phases.map(p => {
+      const av = aggregatePhaseVerdict(p);
+      return `<div class="phase-verdict-row">
+        <span class="pv-label">${p.name}</span>
+        ${av ? `<span style="font-size:12px;color:#888">${av.judges}/${state.judges.length} judges</span>` : '<span style="color:#888;font-size:12px">no votes yet</span>'}
+        ${av ? verdictBadge(av.verdict) : ''}
+        ${av ? `<span class="pts-pill ${av.verdict === 'A' ? 'pts-A' : av.verdict === 'B' ? 'pts-B' : 'pts-tie'}">${av.verdict === 'A' ? '1 pt' : av.verdict === 'B' ? '0 pts' : '0.5 pts'}</span>` : '<span></span>'}
+      </div>`;
+    }).join('');
+    const judgeCards = state.judges.map(j => {
+      const jt = judgeTotal(j); const jw = winnerOf(jt);
+      return `<div class="judge-card">
+        <div class="judge-name-el">${j}</div>
+        <div style="font-size:13px">${jt ? `<span style="color:#185FA5;font-weight:500">${fmtPts(jt.A)}</span> — <span style="color:#993C1D;font-weight:500">${fmtPts(jt.B)}</span>` : ' — '}</div>
+        <div style="font-size:12px;margin-top:4px">${jt ? (jw === 'A' ? `<span style="color:#185FA5">${state.teamA}</span>` : jw === 'B' ? `<span style="color:#993C1D">${state.teamB}</span>` : 'Tie') : 'in progress'}</div>
+      </div>`;
+    }).join('');
+    html = `
+      <div class="card"><div class="card-title">Phase overview</div>${phaseRows}
+        ${agg ? `<div style="margin-top:.75rem;padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1);font-size:14px">
+          Avg total: <strong style="color:#185FA5">${state.teamA} ${fmtPts(agg.A)}</strong> — <strong style="color:#993C1D">${state.teamB} ${fmtPts(agg.B)}</strong>
+          &nbsp;→&nbsp;<strong>${w === 'A' ? state.teamA : w === 'B' ? state.teamB : 'Tie'}</strong></div>` : ''}
+      </div>
+      <div class="card"><div class="card-title">Judges status</div><div class="judge-grid">${judgeCards}</div></div>
+      <button class="btn-primary btn-danger" onclick="window._resetVotes()" style="font-size:12px">Clear all votes</button>`;
+  }
+  if (coordTab === 'config') {
+    const phaseList = state.phases.map((p, pi) => {
+      const qRows = p.questions.map((q, qi) => {
+        const typeOpts = ['comparative', 'macro-triple', 'macro-pair', 'macro-pair-inv'].map(t =>
+          `<option value="${t}"${q.type === t ? ' selected' : ''}>${t}</option>`).join('');
+        let subRows = '';
+        if (q.type.startsWith('macro') && q.subs) {
+          subRows = `<div style="margin:4px 0 4px 12px;padding:8px;background:#f5f4f0;border-radius:8px;border:0.5px solid rgba(0,0,0,0.1)">
+            <div style="font-size:11px;color:#888;margin-bottom:4px">Sub-questions (role logic only)</div>
+            ${q.subs.map((s, si) => `
+              <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:4px;align-items:center;margin-bottom:3px">
+                <input class="input-field" value="${s.text}" oninput="window._updSub(${pi},${qi},${si},'text',this.value)" style="font-size:11px"/>
+                <select class="input-field" onchange="window._updSub(${pi},${qi},${si},'role',this.value)" style="font-size:11px">
+                  <option value="pro-indicator"${s.role === 'pro-indicator' ? ' selected' : ''}>pro</option>
+                  <option value="cons-indicator"${s.role === 'cons-indicator' ? ' selected' : ''}>cons</option>
+                </select>
+                <button class="btn-primary btn-danger" onclick="window._remSub(${pi},${qi},${si})" style="font-size:11px;padding:2px 6px">✕</button>
+              </div>`).join('')}
+            <button class="btn-primary" style="font-size:11px;margin-top:4px" onclick="window._addSub(${pi},${qi})">+ Sub-question</button>
+          </div>`;
+        }
+        return `<div style="margin-bottom:6px">
+          <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;margin-bottom:4px">
+            <input class="input-field" value="${q.text}" oninput="window._updQ(${pi},${qi},'text',this.value)" style="font-size:12px"/>
+            <select class="input-field" onchange="window._updQ(${pi},${qi},'type',this.value)" style="font-size:11px">${typeOpts}</select>
+            <span style="font-size:11px;color:#888">1/${p.questions.length}</span>
+            <button class="btn-primary btn-danger" onclick="window._remQ(${pi},${qi})" style="font-size:12px;padding:4px 8px">✕</button>
+          </div>${subRows}
+        </div>`;
+      }).join('');
+      return `<div class="card" style="margin-bottom:.75rem">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:.5rem">
+          <input class="input-field" value="${p.name}" oninput="window._updP(${pi},'name',this.value)" style="font-weight:500;font-size:14px;flex:1"/>
+          <span style="font-size:12px;color:#888">1 point · ${p.questions.length} equal slots</span>
+        </div>
+        ${qRows}
+        <button class="btn-primary" style="font-size:12px;margin-top:.5rem" onclick="window._addQ(${pi})">+ Add question</button>
+      </div>`;
+    }).join('');
+    html = `<div style="font-size:12px;color:#888;margin-bottom:.75rem">Each phase is worth 1 point. Questions are equal slots within the phase.</div>
+      ${phaseList}
+      <div style="padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1)">
+        <button class="btn-primary btn-danger" onclick="if(confirm('Full reset? All data will be lost.'))window._hardReset()">Full reset</button>
+      </div>`;
+  }
+  el.innerHTML = `
+    <div class="topbar">
+      <h2>📋 Coordinator</h2>
+      <button class="badge${coordTab === 'results' ? ' active' : ''}" onclick="window._setCoordTab('results')">Results</button>
+      <button class="badge${coordTab === 'config' ? ' active' : ''}" onclick="window._setCoordTab('config')">Configure</button>
+      <button class="badge" onclick="window._logout()">← Change</button>
+    </div>${html}`;
+}
+
+window._setCoordTab = t => { coordTab = t; renderCoordinator(); };
+window._updP = (pi, k, v) => { state.phases[pi][k] = v; fbSet('phases/' + pi + '/' + k, v); renderCoordinator(); };
+window._updQ = (pi, qi, k, v) => {
+  state.phases[pi].questions[qi][k] = v;
+  if (k === 'type' && v.startsWith('macro') && !state.phases[pi].questions[qi].subs)
+    state.phases[pi].questions[qi].subs = [{ id: 's' + (nextSId++), text: 'Sub-question', role: 'pro-indicator' }];
+  fbSet('phases', state.phases); renderCoordinator();
+};
+window._updSub = (pi, qi, si, k, v) => { state.phases[pi].questions[qi].subs[si][k] = v; fbSet('phases', state.phases); renderCoordinator(); };
+window._addSub = (pi, qi) => { state.phases[pi].questions[qi].subs.push({ id: 's' + (nextSId++), text: 'New sub-question', role: 'pro-indicator' }); fbSet('phases', state.phases); renderCoordinator(); };
+window._remSub = (pi, qi, si) => { state.phases[pi].questions[qi].subs.splice(si, 1); fbSet('phases', state.phases); renderCoordinator(); };
+window._addQ = pi => { state.phases[pi].questions.push({ id: 'q' + (nextQId++), type: 'comparative', text: 'New question' }); fbSet('phases', state.phases); renderCoordinator(); };
+window._remQ = (pi, qi) => { state.phases[pi].questions.splice(qi, 1); fbSet('phases', state.phases); renderCoordinator(); };
+window._resetVotes = () => { if (!confirm('Clear all votes?')) return; state.answers = {}; fbRemove('answers'); renderCoordinator(); };
+window._hardReset = () => { fbRemove('').then(() => location.reload()); };
+
+// ── start ──────────────────────────────────────────────────────────────────
+startSync();
+</script>
+</body>
+</html>

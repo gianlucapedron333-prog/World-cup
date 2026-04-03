@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Debate Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0d0d0f;
+  --bg2:      #131316;
+  --bg3:      #1a1a1f;
+  --bg4:      #222228;
+  --gold:     #c9a84c;
+  --gold2:    #e8c96a;
+  --gold-dim: rgba(201,168,76,0.15);
+  --gold-glow:rgba(201,168,76,0.06);
+  --pro:      #4a8fc1;
+  --pro-bg:   rgba(74,143,193,0.12);
+  --cons:     #c1604a;
+  --cons-bg:  rgba(193,96,74,0.12);
+  --tie:      #7a7a8a;
+  --tie-bg:   rgba(122,122,138,0.12);
+  --yes:      #4a9e6a;
+  --yes-bg:   rgba(74,158,106,0.12);
+  --no:       #c1604a;
+  --no-bg:    rgba(193,96,74,0.12);
+  --text:     #e8e6e0;
+  --text2:    #9a9890;
+  --text3:    #5a5855;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(201,168,76,0.25);
+  --radius:   4px;
+  --radius2:  8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* noise overlay */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:0.4;
+}
+
+/* header bar */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: rgba(13,13,15,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.site-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.site-logo span { color: var(--text2); font-weight: 400; font-style: italic; }
+.sync-indicator {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+  letter-spacing: 0.04em;
+}
+.sync-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  transition: background 0.4s;
+}
+.sync-dot.ok      { background: var(--yes); box-shadow: 0 0 6px var(--yes); }
+.sync-dot.syncing { background: var(--gold); box-shadow: 0 0 6px var(--gold); animation: pulse 1s infinite; }
+.sync-dot.err     { background: var(--no); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* main layout */
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* page title */
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.page-title em { color: var(--gold); font-style: italic; }
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text3);
+  letter-spacing: 0.04em;
+  margin-bottom: 2.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+}
+
+/* cards */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  position: relative;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  border-radius: var(--radius2) var(--radius2) 0 0;
+}
+.card-label {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* phase tabs */
+.phase-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.phase-tab {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em;
+  padding: 5px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.phase-tab:hover { border-color: var(--border2); color: var(--text2); }
+.phase-tab.active { border-color: var(--gold); color: var(--gold); background: var(--gold-glow); }
+.phase-tab.done { border-color: rgba(74,158,106,0.4); color: var(--yes); background: rgba(74,158,106,0.06); }
+
+/* question rows */
+.q-row {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.q-row:last-child { border-bottom: none; padding-bottom: 0; }
+.q-text {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 5px;
+}
+.q-meta {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* answer buttons */
+.btn-ans {
+  font-size: 12px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  padding: 6px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.12s;
+  letter-spacing: 0.03em;
+}
+.btn-ans:hover { border-color: var(--border2); color: var(--text); }
+
+.sel-A   { background: var(--pro-bg)  !important; border-color: var(--pro)  !important; color: var(--pro)  !important; font-weight:600; }
+.sel-tie { background: var(--tie-bg)  !important; border-color: var(--tie)  !important; color: var(--tie)  !important; font-weight:600; }
+.sel-B   { background: var(--cons-bg) !important; border-color: var(--cons) !important; color: var(--cons) !important; font-weight:600; }
+.sel-yes { background: var(--yes-bg)  !important; border-color: var(--yes)  !important; color: var(--yes)  !important; font-weight:600; }
+.sel-no  { background: var(--no-bg)   !important; border-color: var(--no)   !important; color: var(--no)   !important; font-weight:600; }
+
+/* macro group */
+.macro-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 1rem 1.25rem;
+  margin: 6px 0;
+}
+.macro-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: .75rem;
+  flex-wrap: wrap;
+}
+.macro-title {
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text2);
+  flex: 1;
+  letter-spacing: 0.03em;
+}
+.macro-sub-row {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.macro-sub-row:last-child { border-bottom: none; padding-bottom: 0; }
+.macro-sub-text { font-size: 13px; flex: 1; line-height: 1.4; min-width: 160px; color: var(--text2); }
+.role-pill {
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.role-pro  { background: var(--pro-bg);  color: var(--pro); }
+.role-cons { background: var(--cons-bg); color: var(--cons); }
+
+/* verdict chip */
+.v-chip {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.v-chip.vc-A   { background: var(--pro-bg);  color: var(--pro);  border: 1px solid rgba(74,143,193,0.3); }
+.v-chip.vc-B   { background: var(--cons-bg); color: var(--cons); border: 1px solid rgba(193,96,74,0.3); }
+.v-chip.vc-tie { background: var(--tie-bg);  color: var(--tie);  border: 1px solid rgba(122,122,138,0.3); }
+
+/* pts pill */
+.pts-pill {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+.pts-A   { background: var(--pro-bg);  color: var(--pro); }
+.pts-B   { background: var(--cons-bg); color: var(--cons); }
+.pts-tie { background: var(--tie-bg);  color: var(--tie); }
+
+/* nav buttons */
+.btn {
+  font-size: 12px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  padding: 7px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.12s;
+  letter-spacing: 0.03em;
+}
+.btn:hover { border-color: var(--border2); color: var(--text); }
+.btn.gold { border-color: var(--gold); color: var(--gold); background: var(--gold-glow); }
+.btn.gold:hover { background: var(--gold-dim); }
+.btn.danger { color: var(--cons); border-color: rgba(193,96,74,0.3); }
+.btn.danger:hover { background: var(--cons-bg); }
+.btn.sm { font-size: 11px; padding: 5px 12px; }
+
+/* input */
+.input {
+  font-size: 13px;
+  font-family: 'Outfit', sans-serif;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  transition: border-color 0.15s;
+  outline: none;
+}
+.input:focus { border-color: var(--gold); }
+select.input { cursor: pointer; }
+
+/* topbar */
+.topbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.topbar-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+}
+
+/* phase score preview */
+.phase-preview {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* phase verdict row */
+.pvr {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.pvr:last-child { border-bottom: none; }
+.pvr-label { color: var(--text2); }
+
+/* judge grid */
+.judge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.judge-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: .875rem 1rem;
+  transition: border-color 0.15s;
+}
+.judge-card:hover { border-color: var(--border2); }
+.judge-name { font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+.judge-score { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+
+/* login page */
+.login-wrap {
+  min-height: calc(100vh - 56px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+}
+.login-box {
+  width: 100%;
+  max-width: 420px;
+}
+.login-hero {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.login-hero .glyph {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.7;
+  margin-bottom: 1rem;
+  animation: fadeIn 0.8s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:0.7;transform:none} }
+.login-hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.15;
+  animation: fadeIn 0.8s ease 0.1s both;
+}
+.login-hero h1 em { color: var(--gold); font-style: italic; }
+.login-hero p {
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 8px;
+  animation: fadeIn 0.8s ease 0.2s both;
+}
+
+/* team names row */
+.team-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 1rem;
+  animation: fadeIn 0.6s ease 0.3s both;
+}
+.team-field label {
+  display: block;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.team-field label.pro-lbl  { color: var(--pro); }
+.team-field label.cons-lbl { color: var(--cons); }
+
+/* role select */
+.role-select-wrap {
+  margin-bottom: 1rem;
+  animation: fadeIn 0.6s ease 0.4s both;
+}
+.role-select-wrap label {
+  display: block;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 5px;
+}
+
+/* results / verdict panel */
+.verdict-hero {
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 1rem 0 1.5rem;
+}
+.vteam {
+  text-align: center;
+  padding: 1.25rem 1rem;
+  border-radius: var(--radius2);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  transition: border-color 0.3s;
+}
+.vteam.winner-A { border-color: var(--pro); background: var(--pro-bg); }
+.vteam.winner-B { border-color: var(--cons); background: var(--cons-bg); }
+.vteam-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.vteam-pts {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+}
+.vteam-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.vteam-winner {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 8px;
+  font-weight: 500;
+}
+.vs-col {
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--text3);
+}
+
+/* divider */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 1.5rem 0;
+}
+
+/* loading */
+.loading {
+  text-align: center;
+  padding: 4rem 2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: pulse 1.5s infinite;
+}
+
+/* summary table */
+.summary-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.summary-row:last-child { border-bottom: none; }
+
+/* phase header */
+.phase-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.phase-heading h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+.phase-badge {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--border2);
+  color: var(--gold);
+}
+
+/* flow btns */
+.flow-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: .5rem; }
+
+/* config grid */
+.cfg-q-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.cfg-sub-box {
+  margin: 4px 0 4px 16px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.cfg-sub-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-logo">Agon <span>— Debate Scorecard</span></div>
+  <div class="sync-indicator">
+    <div class="sync-dot" id="syncDot"></div>
+    <span id="syncLabel">connecting</span>
+  </div>
+</header>
+
+<div id="loginView"><div class="loading">Initializing…</div></div>
+<div id="mainView" style="display:none"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDaBNkRSDt1e6bHDhXjhDDzbrJrkf3cGHk",
+  authDomain: "comparative-evaluation-sheet.firebaseapp.com",
+  databaseURL: "https://comparative-evaluation-sheet-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "comparative-evaluation-sheet",
+  storageBucket: "comparative-evaluation-sheet.firebasestorage.app",
+  messagingSenderId: "614573921505",
+  appId: "1:614573921505:web:b39aa876e47be186cb93a0"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getDatabase(firebaseApp);
+const ROOT = 'debate_v6';
+
+function setSyncStatus(s) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncLabel');
+  if (s==='ok')    { dot.className='sync-dot ok';      lbl.textContent='synced'; }
+  else if(s==='s') { dot.className='sync-dot syncing'; lbl.textContent='saving'; }
+  else             { dot.className='sync-dot err';     lbl.textContent='offline'; }
+}
+
+const PHASES = [
+  {id:'p1',name:'Prologue',questions:[
+    {id:'q1',type:'comparative',text:'Which team better highlighted the significance of the matter at hand?'},
+    {id:'q2',type:'comparative',text:'Which team better defined the terms and summarized its argumentative line?'},
+    {id:'q3',type:'comparative',text:'Which team had the best verbal communication?'},
+    {id:'q4',type:'comparative',text:'Which team had the best para-verbal and non verbal communication?'}
+  ]},
+  {id:'p2',name:'Argumentation pro and dialogue',questions:[
+    {id:'q5',type:'macro-triple',text:'Opening argument quality & communication',
+      subs:[
+        {id:'s1',text:'Did the disputant bring at least two relevant and solid/consistent arguments?',role:'pro-indicator'},
+        {id:'s2',text:'Did the disputant have good verbal, para-verbal and non verbal communication?',role:'pro-indicator'},
+        {id:'s3',text:'Did the Socratic dialogue properly question and analyze the thesis?',role:'cons-indicator'}
+      ]},
+    {id:'q6',type:'comparative',text:'Are the arguments still standing after the Socratic dialogue, or did it instil a reasonable doubt about those arguments?'},
+    {id:'q7',type:'comparative',text:'Which team better handled the exchange?'}
+  ]},
+  {id:'p3',name:'Argumentation cons and dialogue',questions:[
+    {id:'q8',type:'macro-triple',text:'Opening argument quality & communication',
+      subs:[
+        {id:'s4',text:'Did the disputant bring at least two relevant and solid/consistent arguments?',role:'cons-indicator'},
+        {id:'s5',text:'Did the disputant have good verbal, para-verbal and non verbal communication?',role:'cons-indicator'},
+        {id:'s6',text:'Did the Socratic dialogue properly question and analyze the thesis?',role:'pro-indicator'}
+      ]},
+    {id:'q9',type:'comparative',text:'Are the arguments still standing after the Socratic dialogue, or did it instil a reasonable doubt about those arguments?'},
+    {id:'q10',type:'comparative',text:'Which team better handled the exchange?'}
+  ]},
+  {id:'p4',name:'Rebuttal pro and defense',questions:[
+    {id:'q11',type:'macro-pair',text:'Rebuttal & coordination quality',
+      subs:[
+        {id:'s7',text:'Was the rebuttal punctual and incisive?',role:'pro-indicator'},
+        {id:'s8',text:'Was there good coordination between the members of the team?',role:'pro-indicator'}
+      ]},
+    {id:'q12',type:'comparative',text:'Are the crucial objections raised still standing after the defense, or did the defense of the thesis have a more convincing grip?'},
+    {id:'q13',type:'comparative',text:'Which team had the best verbal, para-verbal and non verbal communication?'}
+  ]},
+  {id:'p5',name:'Rebuttal cons and defense',questions:[
+    {id:'q14',type:'macro-pair-inv',text:'Rebuttal & coordination quality',
+      subs:[
+        {id:'s9',text:'Was the rebuttal punctual and incisive?',role:'cons-indicator'},
+        {id:'s10',text:'Was there good coordination between the members of the team?',role:'cons-indicator'}
+      ]},
+    {id:'q15',type:'comparative',text:'Are the crucial objections raised still standing after the defense, or did the defense of the thesis have a more convincing grip?'},
+    {id:'q16',type:'comparative',text:'Which team had the best verbal, para-verbal and non verbal communication?'}
+  ]},
+  {id:'p6',name:'Epilogue',questions:[
+    {id:'q17',type:'comparative',text:'Which team better synthesized the argumentative lines and valorized its own strong points?'},
+    {id:'q18',type:'comparative',text:'Which team delivered the most impactful and icastic final?'},
+    {id:'q19',type:'comparative',text:'Which team had the best verbal, para-verbal and non verbal communication?'}
+  ]}
+];
+
+const DEF = { teamA:'Pro', teamB:'Cons', phases:PHASES, judges:['Judge 1','Judge 2','Judge 3'], answers:{} };
+let state = JSON.parse(JSON.stringify(DEF));
+let mode, currentJudge, currentPhaseIdx=0, coordTab='results';
+let nextSId=200, nextQId=300, initialized=false;
+
+function fbSet(path, value) {
+  setSyncStatus('s');
+  return set(ref(db, ROOT+'/'+path), value).then(()=>setSyncStatus('ok')).catch(()=>setSyncStatus('err'));
+}
+function fbRemove(path) {
+  setSyncStatus('s');
+  return remove(ref(db, ROOT+(path?'/'+path:''))).then(()=>setSyncStatus('ok')).catch(()=>setSyncStatus('err'));
+}
+
+function getAns(j,pi,qi)    { return (state.answers[j]||{})[pi+'|'+qi]; }
+function getSubAns(j,pi,qi,si) { return (state.answers[j]||{})[pi+'|'+qi+'|'+si]; }
+
+function saveAns(judge,phaseId,qId,val) {
+  if(!state.answers[judge]) state.answers[judge]={};
+  state.answers[judge][phaseId+'|'+qId]=val;
+  fbSet('answers/'+judge+'/'+phaseId+'_'+qId, val);
+}
+function saveSubAns(judge,phaseId,qId,sId,val) {
+  if(!state.answers[judge]) state.answers[judge]={};
+  state.answers[judge][phaseId+'|'+qId+'|'+sId]=val;
+  fbSet('answers/'+judge+'/'+phaseId+'_'+qId+'_'+sId, val);
+}
+
+function deriveMacro(judge,phaseId,q) {
+  const ans = q.subs.map(s=>getSubAns(judge,phaseId,q.id,s.id));
+  if(ans.some(a=>!a)) return null;
+  if(q.type==='macro-triple') {
+    if(ans.every(a=>a==='yes')||ans.every(a=>a==='no')) return 'tie';
+    const proInds=q.subs.filter(s=>s.role==='pro-indicator');
+    const consInds=q.subs.filter(s=>s.role==='cons-indicator');
+    const anyProYes=proInds.some(s=>getSubAns(judge,phaseId,q.id,s.id)==='yes');
+    const allConsNo=consInds.every(s=>getSubAns(judge,phaseId,q.id,s.id)==='no');
+    const anyProNo=proInds.some(s=>getSubAns(judge,phaseId,q.id,s.id)==='no');
+    const anyConsYes=consInds.some(s=>getSubAns(judge,phaseId,q.id,s.id)==='yes');
+    if(anyProYes&&allConsNo) return 'A';
+    if(anyProNo&&anyConsYes) return 'B';
+    return 'tie';
+  }
+  if(q.type==='macro-pair')     { if(ans[0]===ans[1]) return 'tie'; return ans[0]==='yes'?'A':'B'; }
+  if(q.type==='macro-pair-inv') { if(ans[0]===ans[1]) return 'tie'; return ans[0]==='yes'?'B':'A'; }
+  return null;
+}
+
+function phaseSlots(judge,phase) {
+  let sA=0,sB=0,answered=0;
+  phase.questions.forEach(q=>{
+    let v = q.type==='comparative' ? getAns(judge,phase.id,q.id) : deriveMacro(judge,phase.id,q);
+    if(!v) return;
+    answered++;
+    if(v==='A') sA+=1; else if(v==='B') sB+=1; else { sA+=0.5; sB+=0.5; }
+  });
+  if(!answered) return null;
+  return {sA,sB,answered,total:phase.questions.length,verdict:sA>sB?'A':sB>sA?'B':'tie'};
+}
+function judgeTotal(judge) {
+  let pA=0,pB=0,ok=false;
+  state.phases.forEach(p=>{ const ps=phaseSlots(judge,p); if(!ps) return; ok=true;
+    if(ps.verdict==='A') pA+=1; else if(ps.verdict==='B') pB+=1; else { pA+=0.5; pB+=0.5; }
+  });
+  return ok?{A:pA,B:pB}:null;
+}
+function aggPhase(phase) {
+  const r=state.judges.map(j=>phaseSlots(j,phase)).filter(Boolean);
+  if(!r.length) return null;
+  let vA=0,vB=0,vT=0;
+  r.forEach(x=>{ if(x.verdict==='A')vA++; else if(x.verdict==='B')vB++; else vT++; });
+  return {verdict:vA>vB?'A':vB>vA?'B':'tie',judges:r.length,vA,vB,vT};
+}
+function aggTotal() {
+  const t=state.judges.map(j=>judgeTotal(j)).filter(Boolean);
+  if(!t.length) return null;
+  return {A:t.reduce((s,x)=>s+x.A,0)/t.length, B:t.reduce((s,x)=>s+x.B,0)/t.length, judges:t.length};
+}
+function winner(sc) { if(!sc) return null; return sc.A>sc.B?'A':sc.B>sc.A?'B':'tie'; }
+function fmt(n) { return n===Math.floor(n)?n.toFixed(0):n.toFixed(1); }
+
+function chip(w) {
+  if(!w) return '';
+  const labels = {A:state.teamA, B:state.teamB, tie:'Tie'};
+  const cls = w==='A'?'vc-A':w==='B'?'vc-B':'vc-tie';
+  return `<span class="v-chip ${cls}">${labels[w]}</span>`;
+}
+function roleP(role) {
+  return role==='pro-indicator'
+    ? `<span class="role-pill role-pro">pro</span>`
+    : `<span class="role-pill role-cons">cons</span>`;
+}
+function ptsPill(v) {
+  const cls = v==='A'?'pts-A':v==='B'?'pts-B':'pts-tie';
+  const lbl = v==='A'?'1 pt':v==='B'?'0 pts':'½ pt';
+  return `<span class="pts-pill ${cls}">${lbl}</span>`;
+}
+
+// ── Firebase sync ──────────────────────────────────────────────────────────
+function startSync() {
+  onValue(ref(db,ROOT), snap=>{
+    const data=snap.val();
+    if(data) {
+      if(data.teamA) state.teamA=data.teamA;
+      if(data.teamB) state.teamB=data.teamB;
+      if(data.judges) state.judges=data.judges;
+      if(data.answers) {
+        state.answers={};
+        Object.entries(data.answers).forEach(([judge,vals])=>{
+          state.answers[judge]={};
+          Object.entries(vals).forEach(([key,val])=>{
+            const p=key.split('_');
+            if(p.length===2) state.answers[judge][p[0]+'|'+p[1]]=val;
+            if(p.length===3) state.answers[judge][p[0]+'|'+p[1]+'|'+p[2]]=val;
+          });
+        });
+      }
+    } else {
+      fbSet('teamA',state.teamA); fbSet('teamB',state.teamB); fbSet('judges',state.judges);
+    }
+    setSyncStatus('ok');
+    if(!initialized) { initialized=true; renderLogin(); }
+    else if(mode) renderMain();
+  }, ()=>setSyncStatus('err'));
+}
+
+// ── LOGIN ──────────────────────────────────────────────────────────────────
+function renderLogin() {
+  document.getElementById('loginView').innerHTML=`
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-hero">
+        <div class="glyph">⚖</div>
+        <h1>Debate <em>Scorecard</em></h1>
+        <p>Comparative evaluation system</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Teams</div>
+        <div class="team-row">
+          <div class="team-field">
+            <label class="pro-lbl">Pro team</label>
+            <input class="input" style="width:100%" value="${state.teamA}" oninput="window._setTeam('A',this.value)"/>
+          </div>
+          <div class="team-field">
+            <label class="cons-lbl">Cons team</label>
+            <input class="input" style="width:100%" value="${state.teamB}" oninput="window._setTeam('B',this.value)"/>
+          </div>
+        </div>
+        <div class="role-select-wrap">
+          <label>Your role</label>
+          <select class="input" id="loginRole" style="width:100%">
+            <option value="">— Select —</option>
+            <option value="coordinator">📋  Coordinator</option>
+            <option value="results">🏆  Results panel</option>
+            ${state.judges.map(j=>`<option value="judge|${j}">⚖  ${j}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn gold" onclick="window._doLogin()" style="width:100%;margin-bottom:8px">Enter →</button>
+        <button class="btn sm" onclick="window._addJudge()" style="width:100%;color:var(--text3)">+ Add judge</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+window._setTeam=(t,v)=>{ if(t==='A'){state.teamA=v;fbSet('teamA',v);}else{state.teamB=v;fbSet('teamB',v);} };
+window._addJudge=()=>{ const n=prompt('Judge name:'); if(!n||!n.trim()) return; state.judges.push(n.trim()); fbSet('judges',state.judges); };
+window._doLogin=()=>{
+  const v=document.getElementById('loginRole').value; if(!v) return;
+  if(v==='coordinator') mode='coordinator';
+  else if(v==='results') mode='results';
+  else { mode='judge'; currentJudge=v.split('|').slice(1).join('|'); }
+  document.getElementById('loginView').style.display='none';
+  document.getElementById('mainView').style.display='block';
+  currentPhaseIdx=0; renderMain();
+};
+window._logout=()=>{
+  mode=null; currentJudge=null;
+  document.getElementById('loginView').style.display='block';
+  document.getElementById('mainView').style.display='none';
+  renderLogin();
+};
+
+function renderMain() {
+  if(mode==='judge') renderJudge();
+  else if(mode==='coordinator') renderCoordinator();
+  else renderResults();
+}
+
+// ── JUDGE ──────────────────────────────────────────────────────────────────
+function isDone(judge,phase) {
+  return phase.questions.every(q=>q.type==='comparative'?!!getAns(judge,phase.id,q.id):deriveMacro(judge,phase.id,q)!==null);
+}
+
+function renderJudge() {
+  const phase=state.phases[currentPhaseIdx];
+  const n=phase.questions.length;
+  const tabs=state.phases.map((p,i)=>{
+    const done=isDone(currentJudge,p);
+    return `<button class="phase-tab${i===currentPhaseIdx?' active':''}${done?' done':''}" onclick="window._setPhase(${i})">${p.name}</button>`;
+  }).join('');
+
+  const rows=phase.questions.map((q,qi)=>{
+    if(q.type.startsWith('macro')) return renderMacro(q,phase,n);
+    const ans=getAns(currentJudge,phase.id,q.id);
+    const btns=[['A',state.teamA],['tie','Tie'],['B',state.teamB]].map(([v,l])=>
+      `<button class="btn-ans${ans===v?' sel-'+v:''}" onclick="window._ans('${phase.id}','${q.id}','${v}')">${l}</button>`
+    ).join('');
+    return `<div class="q-row">
+      <div class="q-text">${q.text}</div>
+      <div class="q-meta">Slot ${qi+1} of ${n}</div>
+      <div class="btn-row">${btns}</div>
+    </div>`;
+  }).join('');
+
+  const ps=phaseSlots(currentJudge,phase);
+  const preview=ps?`<div class="phase-preview">
+    <span style="color:var(--text3);font-size:11px;letter-spacing:.06em;text-transform:uppercase">Phase:</span>
+    <span style="color:var(--pro)">${state.teamA} ${fmt(ps.sA)}</span>
+    <span style="color:var(--text3)">—</span>
+    <span style="color:var(--cons)">${state.teamB} ${fmt(ps.sB)}</span>
+    <span style="color:var(--text3);font-size:11px">of ${ps.total} slots</span>
+    ${ps.answered===ps.total?chip(ps.verdict):''}
+  </div>`:'';
+
+  document.getElementById('mainView').innerHTML=`
+    <div class="app">
+      <div class="topbar">
+        <div class="topbar-title">⚖ ${currentJudge}</div>
+        <button class="btn sm" onclick="window._toggleSummary()">Summary</button>
+        <button class="btn sm" onclick="window._logout()">← Exit</button>
+      </div>
+      <div class="phase-tabs">${tabs}</div>
+      <div class="card">
+        <div class="phase-heading">
+          <h3>${phase.name}</h3>
+          <span class="phase-badge">1 point</span>
+        </div>
+        ${rows}${preview}
+      </div>
+      <div class="flow-btns">
+        ${currentPhaseIdx>0?`<button class="btn" onclick="window._setPhase(${currentPhaseIdx-1})">← Previous</button>`:''}
+        ${currentPhaseIdx<state.phases.length-1?`<button class="btn gold" onclick="window._setPhase(${currentPhaseIdx+1})">Next →</button>`:''}
+      </div>
+      <div id="summary"></div>
+    </div>`;
+}
+
+function renderMacro(q,phase,totalQ) {
+  const v=deriveMacro(currentJudge,phase.id,q);
+  const vLabel=!v?'<span style="font-size:11px;color:var(--text3);font-family:\'JetBrains Mono\',monospace">pending</span>':chip(v);
+  const subs=q.subs.map(s=>{
+    const ans=getSubAns(currentJudge,phase.id,q.id,s.id);
+    const btns=[['yes','Yes'],['no','No']].map(([sv,sl])=>
+      `<button class="btn-ans${ans===sv?' sel-'+sv:''}" style="font-size:11px;padding:5px 12px" onclick="window._sub('${phase.id}','${q.id}','${s.id}','${sv}')">${sl}</button>`
+    ).join('');
+    return `<div class="macro-sub-row">
+      <div class="macro-sub-text">${s.text} ${roleP(s.role)}</div>
+      <div class="btn-row">${btns}</div>
+    </div>`;
+  }).join('');
+  return `<div class="q-row">
+    <div class="macro-box">
+      <div class="macro-top">
+        <span class="macro-title">${q.text}</span>
+        <span style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">1/${totalQ}</span>
+        ${vLabel}
+      </div>
+      ${subs}
+    </div>
+  </div>`;
+}
+
+window._ans=(pi,qi,v)=>{ saveAns(currentJudge,pi,qi,v); renderJudge(); };
+window._sub=(pi,qi,si,v)=>{ saveSubAns(currentJudge,pi,qi,si,v); renderJudge(); };
+window._setPhase=i=>{ currentPhaseIdx=i; renderJudge(); };
+window._toggleSummary=()=>{
+  const el=document.getElementById('summary');
+  if(el&&el.innerHTML){el.innerHTML='';return;}
+  const rows=state.phases.map(p=>{
+    const ps=phaseSlots(currentJudge,p);
+    return `<div class="summary-row">
+      <span style="color:var(--text2)">${p.name}</span>
+      ${ps?`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">${fmt(ps.sA)}–${fmt(ps.sB)}</span>`:'<span></span>'}
+      ${ps&&ps.answered===ps.total?chip(ps.verdict):'<span style="font-size:11px;color:var(--text3)">—</span>'}
+      ${ps&&ps.answered===ps.total?ptsPill(ps.verdict):'<span></span>'}
+    </div>`;
+  }).join('');
+  const tot=judgeTotal(currentJudge); const w=winner(tot);
+  if(el) el.innerHTML=`<div class="divider"></div><div class="card">
+    <div class="card-label">My scorecard</div>
+    ${rows}
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;gap:20px;align-items:baseline">
+      <div style="text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--pro)">${tot?fmt(tot.A):'—'}</div>
+        <div style="font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase">${state.teamA}</div>
+      </div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--text3)">vs</div>
+      <div style="text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--cons)">${tot?fmt(tot.B):'—'}</div>
+        <div style="font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase">${state.teamB}</div>
+      </div>
+      ${tot?`<div style="margin-left:auto">${chip(w)}</div>`:''}
+    </div>
+  </div>`;
+};
+
+// ── RESULTS ────────────────────────────────────────────────────────────────
+function renderResults() {
+  const agg=aggTotal(); const w=winner(agg);
+  const phaseRows=state.phases.map(p=>{
+    const av=aggPhase(p);
+    return `<div class="pvr">
+      <span class="pvr-label">${p.name}</span>
+      ${av?`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">${av.vA}–${av.vB}–${av.vT}</span>`:'<span></span>'}
+      ${av?chip(av.verdict):'<span style="font-size:11px;color:var(--text3)">—</span>'}
+      ${av?ptsPill(av.verdict):'<span></span>'}
+    </div>`;
+  }).join('');
+  const judgeCards=state.judges.map(j=>{
+    const jt=judgeTotal(j); const jw=winner(jt);
+    return `<div class="judge-card">
+      <div class="judge-name">${j}</div>
+      <div class="judge-score">
+        ${jt?`<span style="color:var(--pro)">${fmt(jt.A)}</span> <span style="color:var(--text3)">—</span> <span style="color:var(--cons)">${fmt(jt.B)}</span>`:'<span style="color:var(--text3)">—</span>'}
+      </div>
+      <div style="margin-top:6px">${jt?chip(jw):'<span style="font-size:11px;color:var(--text3)">in progress</span>'}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('mainView').innerHTML=`
+    <div class="app">
+      <div class="topbar">
+        <div class="topbar-title">🏆 Results</div>
+        <button class="btn sm" onclick="window._logout()">← Back</button>
+      </div>
+      <div class="card">
+        <div class="card-label">Final verdict · avg of ${agg?agg.judges:0} judges · max 6 pts</div>
+        <div class="verdict-hero">
+          <div class="vteam${w==='A'?' winner-A':''}">
+            <div class="vteam-name" style="color:var(--pro)">${state.teamA}</div>
+            <div class="vteam-pts" style="color:var(--pro)">${agg?fmt(agg.A):'—'}</div>
+            <div class="vteam-sub">/ 6 pts</div>
+            ${w==='A'?'<div class="vteam-winner" style="color:var(--pro)">✓ Winner</div>':''}
+          </div>
+          <div class="vs-col">vs</div>
+          <div class="vteam${w==='B'?' winner-B':''}">
+            <div class="vteam-name" style="color:var(--cons)">${state.teamB}</div>
+            <div class="vteam-pts" style="color:var(--cons)">${agg?fmt(agg.B):'—'}</div>
+            <div class="vteam-sub">/ 6 pts</div>
+            ${w==='B'?'<div class="vteam-winner" style="color:var(--cons)">✓ Winner</div>':''}
+          </div>
+        </div>
+        ${(!agg||w==='tie')?'<div style="text-align:center;font-family:\'Cormorant Garamond\',serif;font-size:18px;font-style:italic;color:var(--text3)">Tie</div>':''}
+      </div>
+      <div class="card">
+        <div class="card-label">Phase verdicts</div>
+        ${phaseRows}
+      </div>
+      <div class="card">
+        <div class="card-label">Judges</div>
+        <div class="judge-grid">${judgeCards}</div>
+      </div>
+    </div>`;
+}
+
+// ── COORDINATOR ────────────────────────────────────────────────────────────
+function renderCoordinator() {
+  let html='';
+  if(coordTab==='results') {
+    const agg=aggTotal(); const w=winner(agg);
+    const phaseRows=state.phases.map(p=>{
+      const av=aggPhase(p);
+      return `<div class="pvr">
+        <span class="pvr-label">${p.name}</span>
+        ${av?`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">${av.judges}/${state.judges.length} judges</span>`:'<span style="font-size:11px;color:var(--text3)">no votes</span>'}
+        ${av?chip(av.verdict):'<span></span>'}
+        ${av?ptsPill(av.verdict):'<span></span>'}
+      </div>`;
+    }).join('');
+    const judgeCards=state.judges.map(j=>{
+      const jt=judgeTotal(j); const jw=winner(jt);
+      return `<div class="judge-card">
+        <div class="judge-name">${j}</div>
+        <div class="judge-score">${jt?`<span style="color:var(--pro)">${fmt(jt.A)}</span> <span style="color:var(--text3)">—</span> <span style="color:var(--cons)">${fmt(jt.B)}</span>`:'<span style="color:var(--text3)">—</span>'}</div>
+        <div style="margin-top:6px">${jt?chip(jw):'<span style="font-size:11px;color:var(--text3)">in progress</span>'}</div>
+      </div>`;
+    }).join('');
+    html=`
+      <div class="card">
+        <div class="card-label">Live overview</div>
+        ${phaseRows}
+        ${agg?`<div class="divider"></div>
+          <div style="font-size:13px">Total avg: <strong style="color:var(--pro)">${state.teamA} ${fmt(agg.A)}</strong> — <strong style="color:var(--cons)">${state.teamB} ${fmt(agg.B)}</strong> → ${chip(w)}</div>`:''}
+      </div>
+      <div class="card">
+        <div class="card-label">Judges status</div>
+        <div class="judge-grid">${judgeCards}</div>
+      </div>
+      <button class="btn danger sm" onclick="window._resetVotes()">Clear all votes</button>`;
+  }
+  if(coordTab==='config') {
+    const phaseList=state.phases.map((p,pi)=>{
+      const qRows=p.questions.map((q,qi)=>{
+        const typeOpts=['comparative','macro-triple','macro-pair','macro-pair-inv'].map(t=>
+          `<option value="${t}"${q.type===t?' selected':''}>${t}</option>`).join('');
+        let subRows='';
+        if(q.type.startsWith('macro')&&q.subs) {
+          subRows=`<div class="cfg-sub-box">
+            <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Sub-questions</div>
+            ${q.subs.map((s,si)=>`
+              <div class="cfg-sub-row">
+                <input class="input" value="${s.text}" oninput="window._updSub(${pi},${qi},${si},'text',this.value)" style="font-size:11px"/>
+                <select class="input" onchange="window._updSub(${pi},${qi},${si},'role',this.value)" style="font-size:11px">
+                  <option value="pro-indicator"${s.role==='pro-indicator'?' selected':''}>pro</option>
+                  <option value="cons-indicator"${s.role==='cons-indicator'?' selected':''}>cons</option>
+                </select>
+                <button class="btn sm danger" onclick="window._remSub(${pi},${qi},${si})">✕</button>
+              </div>`).join('')}
+            <button class="btn sm" style="margin-top:6px" onclick="window._addSub(${pi},${qi})">+ sub</button>
+          </div>`;
+        }
+        return `<div style="margin-bottom:8px">
+          <div class="cfg-q-row">
+            <input class="input" value="${q.text}" oninput="window._updQ(${pi},${qi},'text',this.value)" style="font-size:12px"/>
+            <select class="input" onchange="window._updQ(${pi},${qi},'type',this.value)" style="font-size:11px">${typeOpts}</select>
+            <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3)">1/${p.questions.length}</span>
+            <button class="btn sm danger" onclick="window._remQ(${pi},${qi})">✕</button>
+          </div>${subRows}
+        </div>`;
+      }).join('');
+      return `<div class="card">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:1rem">
+          <input class="input" value="${p.name}" oninput="window._updP(${pi},'name',this.value)" style="font-size:14px;font-weight:500;flex:1"/>
+          <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--gold);letter-spacing:.08em">1 PT · ${p.questions.length} SLOTS</span>
+        </div>
+        ${qRows}
+        <button class="btn sm" onclick="window._addQ(${pi})" style="margin-top:4px">+ question</button>
+      </div>`;
+    }).join('');
+    html=`
+      <div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1rem">Each phase = 1 point · questions = equal slots</div>
+      ${phaseList}
+      <div class="divider"></div>
+      <button class="btn danger sm" onclick="if(confirm('Full reset?'))window._hardReset()">Full reset</button>`;
+  }
+
+  document.getElementById('mainView').innerHTML=`
+    <div class="app">
+      <div class="topbar">
+        <div class="topbar-title">📋 Coordinator</div>
+        <button class="btn sm${coordTab==='results'?' gold':''}" onclick="window._setCtab('results')">Results</button>
+        <button class="btn sm${coordTab==='config'?' gold':''}" onclick="window._setCtab('config')">Configure</button>
+        <button class="btn sm" onclick="window._logout()">← Exit</button>
+      </div>
+      ${html}
+    </div>`;
+}
+
+window._setCtab=t=>{ coordTab=t; renderCoordinator(); };
+window._updP=(pi,k,v)=>{ state.phases[pi][k]=v; fbSet('phases/'+pi+'/'+k,v); renderCoordinator(); };
+window._updQ=(pi,qi,k,v)=>{
+  state.phases[pi].questions[qi][k]=v;
+  if(k==='type'&&v.startsWith('macro')&&!state.phases[pi].questions[qi].subs)
+    state.phases[pi].questions[qi].subs=[{id:'s'+(nextSId++),text:'Sub-question',role:'pro-indicator'}];
+  fbSet('phases',state.phases); renderCoordinator();
+};
+window._updSub=(pi,qi,si,k,v)=>{ state.phases[pi].questions[qi].subs[si][k]=v; fbSet('phases',state.phases); renderCoordinator(); };
+window._addSub=(pi,qi)=>{ state.phases[pi].questions[qi].subs.push({id:'s'+(nextSId++),text:'New sub-question',role:'pro-indicator'}); fbSet('phases',state.phases); renderCoordinator(); };
+window._remSub=(pi,qi,si)=>{ state.phases[pi].questions[qi].subs.splice(si,1); fbSet('phases',state.phases); renderCoordinator(); };
+window._addQ=pi=>{ state.phases[pi].questions.push({id:'q'+(nextQId++),type:'comparative',text:'New question'}); fbSet('phases',state.phases); renderCoordinator(); };
+window._remQ=(pi,qi)=>{ state.phases[pi].questions.splice(qi,1); fbSet('phases',state.phases); renderCoordinator(); };
+window._resetVotes=()=>{ if(!confirm('Clear all votes?')) return; state.answers={}; fbRemove('answers'); renderCoordinator(); };
+window._hardReset=()=>{ fbRemove('').then(()=>location.reload()); };
+
+startSync();
+</script>
+</body>
+</html>

@@ -3,113 +3,267 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Debate Scorecard</title>
+<title>Botta e Risposta — World Cup 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+:root {
+  --bg:        #0c0c0e;
+  --bg2:       #111114;
+  --bg3:       #18181c;
+  --bg4:       #202026;
+  --gold:      #c8a84b;
+  --gold2:     #e4c870;
+  --gold-dim:  rgba(200,168,75,0.13);
+  --gold-glow: rgba(200,168,75,0.06);
+  --gold-border: rgba(200,168,75,0.28);
+  --pro:       #5b9fd4;
+  --pro-dim:   rgba(91,159,212,0.13);
+  --pro-border:rgba(91,159,212,0.32);
+  --cons:      #d4705b;
+  --cons-dim:  rgba(212,112,91,0.13);
+  --cons-border:rgba(212,112,91,0.32);
+  --tie:       #8a8a9a;
+  --tie-dim:   rgba(138,138,154,0.12);
+  --yes:       #5aad7a;
+  --yes-dim:   rgba(90,173,122,0.12);
+  --no-dim:    rgba(212,112,91,0.12);
+  --text:      #ebe9e2;
+  --text2:     #a09e97;
+  --text3:     #58565280;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.1);
+  --r:         4px;
+  --r2:        8px;
+  --r3:        12px;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#1a1a1a;background:#f5f4f0;min-height:100vh}
-.app{padding:1.5rem;max-width:780px;margin:0 auto}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(200,168,75,0.04),transparent);pointer-events:none;z-index:0}
+ 
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:200;height:52px;border-bottom:1px solid var(--border);background:rgba(12,12,14,0.88);backdrop-filter:blur(16px);display:flex;align-items:center;padding:0 1.5rem;gap:12px}
+.hdr-logo{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--gold);letter-spacing:0.04em;white-space:nowrap}
+.hdr-logo span{color:var(--text2);font-weight:500;font-style:italic;font-size:13px}
+.hdr-sep{flex:1}
+.hdr-topic{font-size:12px;color:var(--text2);text-align:center;flex:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}
+.hdr-sync{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.06em;white-space:nowrap}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .4s,box-shadow .4s}
+.sdot.ok{background:var(--yes);box-shadow:0 0 7px var(--yes)}
+.sdot.s{background:var(--gold);box-shadow:0 0 7px var(--gold);animation:blink 1s infinite}
+.sdot.err{background:var(--cons)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+ 
+/* ── LAYOUT ── */
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.25rem 5rem;position:relative;z-index:1}
+ 
+/* ── TYPOGRAPHY ── */
+.serif{font-family:'Playfair Display',serif}
+.mono{font-family:'DM Mono',monospace}
+ 
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:1.25rem 1.5rem;margin-bottom:.875rem;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:1.5rem;right:1.5rem;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.card-lbl{font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.875rem;display:flex;align-items:center;gap:8px}
+.card-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+ 
+/* ── INPUTS ── */
+.inp{font-size:13px;font-family:'DM Sans',sans-serif;padding:8px 12px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--text);outline:none;transition:border-color .15s}
+.inp:focus{border-color:var(--gold)}
+.inp::placeholder{color:var(--text3)}
+select.inp{cursor:pointer}
+ 
+/* ── BUTTONS ── */
+.btn{font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;padding:7px 16px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .12s;letter-spacing:.02em;white-space:nowrap}
+.btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg4)}
+.btn.gold{border-color:var(--gold-border);color:var(--gold);background:var(--gold-glow)}
+.btn.gold:hover{background:var(--gold-dim)}
+.btn.danger{color:var(--cons);border-color:var(--cons-border)}
+.btn.danger:hover{background:var(--cons-dim)}
+.btn.sm{font-size:11px;padding:5px 11px}
+.btn.lg{font-size:14px;padding:10px 24px}
+.btn.block{width:100%}
+ 
+/* ── ANSWER BUTTONS ── */
+.ans-btn{font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;padding:7px 20px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .12s}
+.ans-btn:hover{color:var(--text);border-color:var(--border2)}
+.sel-A  {background:var(--pro-dim)!important;border-color:var(--pro)!important;color:var(--pro)!important;font-weight:600}
+.sel-tie{background:var(--tie-dim)!important;border-color:var(--tie)!important;color:var(--tie)!important;font-weight:600}
+.sel-B  {background:var(--cons-dim)!important;border-color:var(--cons)!important;color:var(--cons)!important;font-weight:600}
+.sel-yes{background:var(--yes-dim)!important;border-color:var(--yes)!important;color:var(--yes)!important;font-weight:600}
+.sel-no {background:var(--no-dim)!important;border-color:var(--cons)!important;color:var(--cons)!important;font-weight:600}
+ 
+/* ── CHIPS ── */
+.chip{font-size:10px;font-family:'DM Mono',monospace;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:2px;white-space:nowrap;display:inline-block}
+.chip-A  {background:var(--pro-dim);color:var(--pro);border:1px solid var(--pro-border)}
+.chip-B  {background:var(--cons-dim);color:var(--cons);border:1px solid var(--cons-border)}
+.chip-tie{background:var(--tie-dim);color:var(--tie);border:1px solid rgba(138,138,154,.25)}
+.chip-gold{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
+ 
+/* ── PHASE TABS ── */
+.ptabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1.25rem}
+.ptab{font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.04em;padding:5px 11px;border-radius:var(--r);border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;white-space:nowrap}
+.ptab:hover{border-color:var(--border2);color:var(--text2)}
+.ptab.active{border-color:var(--gold-border);color:var(--gold);background:var(--gold-glow)}
+.ptab.done{border-color:rgba(90,173,122,.35);color:var(--yes);background:rgba(90,173,122,.07)}
+.ptab.locked{opacity:.35;cursor:not-allowed}
+ 
+/* ── Q ROWS ── */
+.qrow{padding:.875rem 0;border-bottom:1px solid var(--border)}
+.qrow:last-child{border-bottom:none;padding-bottom:0}
+.qtext{font-size:14px;line-height:1.55;color:var(--text);margin-bottom:4px}
+.qmeta{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.brow{display:flex;gap:6px;flex-wrap:wrap}
+ 
+/* ── MACRO BOX ── */
+.macro{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:1rem 1.125rem;margin:4px 0}
+.macro-top{display:flex;align-items:center;gap:8px;margin-bottom:.625rem;flex-wrap:wrap}
+.macro-title{font-size:12px;font-family:'DM Mono',monospace;color:var(--text2);flex:1;letter-spacing:.02em}
+.msub{padding:7px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.msub:last-child{border-bottom:none;padding-bottom:0}
+.msub-text{font-size:13px;flex:1;line-height:1.4;color:var(--text2);min-width:160px}
+.rpill{font-size:9px;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:2px}
+.rpill-pro {background:var(--pro-dim);color:var(--pro)}
+.rpill-cons{background:var(--cons-dim);color:var(--cons)}
+ 
+/* ── PHASE HEADER ── */
+.ph{display:flex;align-items:baseline;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.ph-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:700}
+.ph-vs{font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ph-orator{font-size:12px;font-weight:500;cursor:pointer;padding:3px 10px;border-radius:var(--r);border:1px solid;transition:all .15s}
+.ph-orator.pro-color{color:var(--pro);border-color:var(--pro-border);background:var(--pro-dim)}
+.ph-orator.cons-color{color:var(--cons);border-color:var(--cons-border);background:var(--cons-dim)}
+.ph-orator.gold-sel{color:var(--gold);border-color:var(--gold-border);background:var(--gold-dim)}
+.ph-vs-sep{color:var(--text3);font-family:'Playfair Display',serif;font-style:italic}
+ 
+/* ── PHASE PREVIEW ── */
+.ppreview{margin-top:.875rem;padding-top:.875rem;border-top:1px solid var(--border);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:12px}
+ 
+/* ── VERDICTS TABLE ── */
+.pvr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.pvr:last-child{border-bottom:none}
+.pvr-label{color:var(--text2)}
+.pvr-meta{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3)}
+ 
+/* ── JUDGE GRID ── */
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.jcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:.875rem 1rem;transition:border-color .15s}
+.jcard:hover{border-color:var(--border2)}
+.jcard-name{font-size:13px;font-weight:500;margin-bottom:6px}
+.jcard-score{font-family:'DM Mono',monospace;font-size:14px;margin-bottom:6px}
+ 
+/* ── FINAL VERDICT ── */
+.vhero{display:grid;grid-template-columns:1fr 40px 1fr;gap:10px;align-items:center;margin:1rem 0 1.5rem}
+.vteam{text-align:center;padding:1.25rem 1rem;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg3)}
+.vteam.win-A{border-color:var(--pro);background:var(--pro-dim)}
+.vteam.win-B{border-color:var(--cons);background:var(--cons-dim)}
+.vteam-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;margin-bottom:4px}
+.vteam-pts{font-family:'DM Mono',monospace;font-size:38px;line-height:1}
+.vteam-sub{font-size:10px;color:var(--text3);margin-top:4px;letter-spacing:.06em;text-transform:uppercase;font-family:'DM Mono',monospace}
+.vwinner{font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:8px;font-weight:500}
+.vs-glyph{text-align:center;font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--text3)}
+ 
+/* ── LOGIN ── */
+.login-page{min-height:calc(100vh - 52px);display:flex;align-items:center;justify-content:center;padding:2rem 1.25rem}
+.login-box{width:100%;max-width:400px}
+.login-hero{text-align:center;margin-bottom:2rem}
+.glyph{font-family:'Playfair Display',serif;font-size:56px;color:var(--gold);opacity:.65;line-height:1;animation:rise .8s ease both}
+.login-title{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;line-height:1.15;animation:rise .8s .1s ease both}
+.login-title em{color:var(--gold);font-style:italic}
+.login-sub{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-top:8px;animation:rise .8s .2s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.field{margin-bottom:.75rem}
+.field label{display:block;font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;color:var(--text2)}
+ 
+/* ── TOPBAR ── */
 .topbar{display:flex;gap:8px;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap}
-.topbar h2{font-size:18px;font-weight:500;flex:1;min-width:0}
-.badge{font-size:12px;padding:3px 10px;border-radius:8px;border:0.5px solid #ccc;color:#666;cursor:pointer;white-space:nowrap;background:#fff}
-.badge:hover{background:#f0efeb}
-.badge.active{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
-.card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
-.card-title{font-size:12px;font-weight:500;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
-.tab{font-size:13px;padding:5px 14px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#666;cursor:pointer}
-.tab:hover{background:#f0efeb}
-.tab.active{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
-.tab.done{border-color:#639922;color:#3B6D11;background:#EAF3DE}
-.q-row{padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,0.1)}
-.q-row:last-child{border-bottom:none;padding-bottom:0}
-.q-label{font-size:14px;line-height:1.4;margin-bottom:6px;color:#1a1a1a}
-.q-meta{font-size:12px;color:#888;margin-bottom:8px}
-.btn-group{display:flex;gap:6px;flex-wrap:wrap}
-.btn-ans{font-size:13px;padding:5px 16px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#555;cursor:pointer}
-.btn-ans:hover{background:#f0efeb}
-.sel-A{background:#185FA5!important;border-color:#185FA5!important;color:#fff!important;font-weight:500}
-.sel-tie{background:#888780!important;border-color:#888780!important;color:#fff!important;font-weight:500}
-.sel-B{background:#993C1D!important;border-color:#993C1D!important;color:#fff!important;font-weight:500}
-.sel-yes{background:#3B6D11!important;border-color:#3B6D11!important;color:#fff!important;font-weight:500}
-.sel-no{background:#A32D2D!important;border-color:#A32D2D!important;color:#fff!important;font-weight:500}
-.input-field{font-size:13px;padding:6px 10px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a1a}
-.btn-primary{font-size:13px;padding:6px 16px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a1a;cursor:pointer}
-.btn-primary:hover{background:#f0efeb}
-.btn-danger{color:#dc2626}
-.spacer{height:.75rem}
-.login-box{max-width:420px;margin:2rem auto}
-.login-select{width:100%;margin-bottom:.5rem}
-.verdict-wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:1rem 0}
-.team-col{text-align:center;padding:.75rem;border-radius:12px;border:0.5px solid #ccc}
-.team-col.winner{border-width:2px;border-color:#185FA5}
-.team-col.winner-B{border-width:2px;border-color:#993C1D}
-.team-name{font-size:15px;font-weight:500;margin-bottom:4px}
-.team-pts{font-size:36px;font-weight:500}
-.vs-col{text-align:center;font-size:13px;color:#888;font-weight:500}
-.phase-verdict-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);font-size:13px}
-.phase-verdict-row:last-child{border-bottom:none}
-.pv-label{color:#666}
-.pv-badge{font-size:12px;padding:2px 10px;border-radius:8px;font-weight:500}
-.pv-A{background:#dbeafe;color:#1e40af}
-.pv-B{background:#fee4d8;color:#7c2d12}
-.pv-tie{background:#f0efeb;color:#555}
-.judge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-.judge-card{background:#f5f4f0;border-radius:8px;padding:.75rem 1rem;border:0.5px solid rgba(0,0,0,0.1)}
-.judge-name-el{font-size:13px;font-weight:500;margin-bottom:6px}
-.macro-group{background:#f5f4f0;border-radius:12px;border:0.5px solid rgba(0,0,0,0.1);padding:.875rem 1rem;margin:4px 0}
-.macro-header{display:flex;align-items:center;gap:8px;margin-bottom:.625rem;flex-wrap:wrap}
-.macro-label{font-size:13px;font-weight:500;color:#555;flex:1}
-.macro-weight{font-size:11px;color:#888;background:#fff;padding:2px 8px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.1);white-space:nowrap}
-.macro-sub{padding:6px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.macro-sub:last-child{border-bottom:none;padding-bottom:0}
-.macro-sub-label{font-size:13px;flex:1;line-height:1.3;min-width:160px}
-.pts-pill{display:inline-block;font-size:13px;font-weight:500;padding:2px 12px;border-radius:8px;margin-left:6px}
-.pts-A{background:#dbeafe;color:#1e40af}
-.pts-tie{background:#f0efeb;color:#555}
-.pts-B{background:#fee4d8;color:#7c2d12}
-.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#ccc}
-.sync-dot.ok{background:#639922}
-.sync-dot.syncing{background:#f59e0b}
-.sync-dot.err{background:#dc2626}
-.loading{text-align:center;padding:3rem;color:#888;font-size:14px}
+.topbar-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;flex:1;min-width:0}
+ 
+/* ── SUMMARY ── */
+.sumrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.sumrow:last-child{border-bottom:none}
+ 
+/* ── DIVIDER ── */
+.div{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:1.25rem 0}
+ 
+/* ── ORATOR VOTE ── */
+.orator-section{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.orator-pick{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem}
+.orator-pick-label{font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.orator-btns{display:flex;gap:6px;flex-wrap:wrap}
+.orator-btn{font-size:12px;font-weight:500;padding:5px 14px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .12s}
+.orator-btn:hover{border-color:var(--border2);color:var(--text)}
+.orator-btn.sel-orator{background:var(--gold-dim);border-color:var(--gold-border);color:var(--gold);font-weight:600}
+ 
+/* ── THANK YOU ── */
+.thankyou-bar{position:fixed;bottom:0;left:0;right:0;z-index:300;padding:1rem 1.5rem;background:rgba(12,12,14,0.97);border-top:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;gap:16px;animation:slideup .4s ease}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
+.thankyou-txt{font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--gold)}
+ 
+/* ── COORDINATOR CONFIG ── */
+.cfg-row{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.cfg-sub{margin:4px 0 4px 14px;padding:10px 12px;background:var(--bg);border-radius:var(--r);border:1px solid var(--border)}
+.cfg-subrow{display:grid;grid-template-columns:1fr auto auto auto;gap:4px;align-items:center;margin-bottom:4px}
+ 
+/* ── ORATOR INLINE EDITOR ── */
+.orator-inline{display:inline-flex;align-items:center;gap:4px}
+.orator-edit-inp{font-size:11px;padding:2px 7px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;width:90px;outline:none}
+.orator-edit-inp:focus{border-color:var(--gold)}
+ 
+/* ── WAITING SCREEN ── */
+.waiting{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;gap:1rem}
+.waiting-glyph{font-family:'Playfair Display',serif;font-size:48px;color:var(--gold);opacity:.4}
+.waiting-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--text2)}
+.waiting-sub{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.08em;text-transform:uppercase}
+ 
+/* ── EXPORT ── */
+@media print{.hdr,.topbar .btn,.ptabs,.flow-btns,.thankyou-bar{display:none!important}.wrap{max-width:100%;padding:0}}
+ 
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
 </style>
 </head>
 <body>
-<div class="app">
-  <div id="syncBar" style="font-size:12px;color:#888;margin-bottom:1rem;display:flex;align-items:center">
-    <span class="sync-dot" id="syncDot"></span><span id="syncLabel">Connecting…</span>
-  </div>
-  <div id="loginView"><div class="loading">Loading…</div></div>
-  <div id="mainView" style="display:none"></div>
-</div>
-
+ 
+<header class="hdr">
+  <div class="hdr-logo">Botta e Risposta <span>— World Cup 2026</span></div>
+  <div class="hdr-sep"></div>
+  <div class="hdr-topic" id="hdrTopic"></div>
+  <div class="hdr-sep"></div>
+  <div class="hdr-sync"><div class="sdot" id="sdot"></div><span id="slbl">connecting</span></div>
+</header>
+ 
+<div id="loginView"></div>
+<div id="mainView" style="display:none"></div>
+ 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDaBNkRSDt1e6bHDhXjhDDzbrJrkf3cGHk",
-  authDomain: "comparative-evaluation-sheet.firebaseapp.com",
-  databaseURL: "https://comparative-evaluation-sheet-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "comparative-evaluation-sheet",
-  storageBucket: "comparative-evaluation-sheet.firebasestorage.app",
-  messagingSenderId: "614573921505",
-  appId: "1:614573921505:web:b39aa876e47be186cb93a0"
+import { getDatabase, ref, onValue, set, remove, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+ 
+const FB = {
+  apiKey:"AIzaSyDaBNkRSDt1e6bHDhXjhDDzbrJrkf3cGHk",
+  authDomain:"comparative-evaluation-sheet.firebaseapp.com",
+  databaseURL:"https://comparative-evaluation-sheet-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"comparative-evaluation-sheet",
+  storageBucket:"comparative-evaluation-sheet.firebasestorage.app",
+  messagingSenderId:"614573921505",
+  appId:"1:614573921505:web:b39aa876e47be186cb93a0"
 };
-
-const firebaseApp = initializeApp(firebaseConfig);
-const db = getDatabase(firebaseApp);
-const ROOT = 'debate_v6';
-
+const app = initializeApp(FB);
+const db  = getDatabase(app);
+const R   = 'bnr_v1'; // root key
+ 
 // ── sync UI ────────────────────────────────────────────────────────────────
-function setSyncStatus(status) {
-  const dot = document.getElementById('syncDot');
-  const lbl = document.getElementById('syncLabel');
-  if (status === 'ok')      { dot.className='sync-dot ok';      lbl.textContent='Synced'; }
-  else if (status==='sync') { dot.className='sync-dot syncing'; lbl.textContent='Saving…'; }
-  else                      { dot.className='sync-dot err';     lbl.textContent='Connection error'; }
-}
-
+const dot = document.getElementById('sdot');
+const lbl = document.getElementById('slbl');
+function ss(s){ dot.className='sdot '+s; lbl.textContent=s==='ok'?'synced':s==='s'?'saving':'offline'; }
+ 
+function fbSet(p,v){ ss('s'); return set(ref(db,R+'/'+p),v).then(()=>ss('ok')).catch(()=>ss('err')); }
+function fbDel(p)  { ss('s'); return remove(ref(db,R+(p?'/'+p:''))).then(()=>ss('ok')).catch(()=>ss('err')); }
+ 
 // ── canonical phases ───────────────────────────────────────────────────────
 const PHASES = [
   {id:'p1',name:'Prologue',questions:[
@@ -162,483 +316,609 @@ const PHASES = [
     {id:'q19',type:'comparative',text:'Which team had the best verbal, para-verbal and non verbal communication?'}
   ]}
 ];
-
-const DEF_STATE = {
-  teamA: 'Pro', teamB: 'Cons',
-  phases: PHASES,
-  judges: ['Judge 1', 'Judge 2', 'Judge 3'],
-  answers: {}
+ 
+// ── state ──────────────────────────────────────────────────────────────────
+let S = {
+  teamA:'Pro', teamB:'Cons',
+  topic:'',
+  coord:{name:'',pin:'admin'},
+  judges:{},          // {slot: {name, active:bool, completedPhases:[], timestamps:{}}}
+  answers:{},         // {judgeSlot: {phaseId|qId: val, ...}}
+  oratorVotes:{},     // {judgeSlot: {pro: name, cons: name}}
+  phaseOratorA:{},    // {phaseId: name}  orator nominated for pro per phase
+  phaseOratorB:{},    // {phaseId: name}
+  openPhase: 'p1',    // coordinator controls which phase is active
+  phases: PHASES
 };
-
-// ── app state ──────────────────────────────────────────────────────────────
-let state = JSON.parse(JSON.stringify(DEF_STATE));
-let mode, currentJudge, currentPhaseIdx = 0, coordTab = 'results';
-let nextSId = 200, nextQId = 300;
-let initialized = false;
-
-// ── firebase save helpers ──────────────────────────────────────────────────
-function fbSet(path, value) {
-  setSyncStatus('sync');
-  return set(ref(db, ROOT + '/' + path), value)
-    .then(() => setSyncStatus('ok'))
-    .catch(() => setSyncStatus('err'));
+ 
+let mode, mySlot, myName, curPhase=0, ctab='results';
+let nextSId=200, nextQId=300, inited=false;
+ 
+// ── firebase sync ──────────────────────────────────────────────────────────
+function applyRemote(data){
+  if(!data) return;
+  const keep = ['teamA','teamB','topic','coord','judges','answers','oratorVotes','phaseOratorA','phaseOratorB','openPhase'];
+  keep.forEach(k=>{ if(data[k]!==undefined) S[k]=data[k]; });
+  if(data.phases) S.phases=data.phases;
+  document.getElementById('hdrTopic').textContent = S.topic || '';
 }
-function fbUpdate(path, value) {
-  setSyncStatus('sync');
-  return update(ref(db, ROOT + '/' + path), value)
-    .then(() => setSyncStatus('ok'))
-    .catch(() => setSyncStatus('err'));
+ 
+function startSync(){
+  onValue(ref(db,R), snap=>{
+    const data=snap.val();
+    if(data){ applyRemote(data); }
+    else {
+      // first run — write defaults
+      fbSet('teamA',S.teamA); fbSet('teamB',S.teamB);
+      fbSet('coord',S.coord); fbSet('openPhase',S.openPhase);
+      fbSet('phaseOratorA',{}); fbSet('phaseOratorB',{});
+    }
+    ss('ok');
+    if(!inited){ inited=true; renderLogin(); }
+    else if(mode) renderMain();
+  }, ()=>ss('err'));
 }
-function fbRemove(path) {
-  setSyncStatus('sync');
-  return remove(ref(db, ROOT + '/' + path))
-    .then(() => setSyncStatus('ok'))
-    .catch(() => setSyncStatus('err'));
-}
-
+ 
 // ── answer helpers ─────────────────────────────────────────────────────────
-function getAns(j, pi, qi) { return (state.answers[j] || {})[pi + '|' + qi]; }
-function getSubAns(j, pi, qi, si) { return (state.answers[j] || {})[pi + '|' + qi + '|' + si]; }
-
-function saveAns(judge, phaseId, qId, val) {
-  if (!state.answers[judge]) state.answers[judge] = {};
-  state.answers[judge][phaseId + '|' + qId] = val;
-  fbSet('answers/' + judge + '/' + phaseId + '_' + qId, val);
+function ga(slot,pi,qi)    { return ((S.answers[slot]||{})[pi+'|'+qi]); }
+function gsa(slot,pi,qi,si){ return ((S.answers[slot]||{})[pi+'|'+qi+'|'+si]); }
+ 
+function setA(slot,pi,qi,v){
+  if(!S.answers[slot]) S.answers[slot]={};
+  S.answers[slot][pi+'|'+qi]=v;
+  fbSet('answers/'+slot+'/'+pi+'_'+qi,v);
 }
-function saveSubAns(judge, phaseId, qId, sId, val) {
-  if (!state.answers[judge]) state.answers[judge] = {};
-  state.answers[judge][phaseId + '|' + qId + '|' + sId] = val;
-  fbSet('answers/' + judge + '/' + phaseId + '_' + qId + '_' + sId, val);
+function setSA(slot,pi,qi,si,v){
+  if(!S.answers[slot]) S.answers[slot]={};
+  S.answers[slot][pi+'|'+qi+'|'+si]=v;
+  fbSet('answers/'+slot+'/'+pi+'_'+qi+'_'+si,v);
 }
-
+ 
 // ── macro logic ────────────────────────────────────────────────────────────
-function deriveMacro(judge, phaseId, q) {
-  const ans = q.subs.map(s => getSubAns(judge, phaseId, q.id, s.id));
-  if (ans.some(a => !a)) return null;
-  if (q.type === 'macro-triple') {
-    if (ans.every(a => a === 'yes') || ans.every(a => a === 'no')) return 'tie';
-    const proInds = q.subs.filter(s => s.role === 'pro-indicator');
-    const consInds = q.subs.filter(s => s.role === 'cons-indicator');
-    const anyProYes = proInds.some(s => getSubAns(judge, phaseId, q.id, s.id) === 'yes');
-    const allConsNo = consInds.every(s => getSubAns(judge, phaseId, q.id, s.id) === 'no');
-    const anyProNo = proInds.some(s => getSubAns(judge, phaseId, q.id, s.id) === 'no');
-    const anyConsYes = consInds.some(s => getSubAns(judge, phaseId, q.id, s.id) === 'yes');
-    if (anyProYes && allConsNo) return 'A';
-    if (anyProNo && anyConsYes) return 'B';
+function macro(slot,pid,q){
+  const ans=q.subs.map(s=>gsa(slot,pid,q.id,s.id));
+  if(ans.some(a=>!a)) return null;
+  if(q.type==='macro-triple'){
+    if(ans.every(a=>a==='yes')||ans.every(a=>a==='no')) return 'tie';
+    const pi2=q.subs.filter(s=>s.role==='pro-indicator');
+    const ci=q.subs.filter(s=>s.role==='cons-indicator');
+    const anyPY=pi2.some(s=>gsa(slot,pid,q.id,s.id)==='yes');
+    const allCN=ci.every(s=>gsa(slot,pid,q.id,s.id)==='no');
+    const anyPN=pi2.some(s=>gsa(slot,pid,q.id,s.id)==='no');
+    const anyCY=ci.some(s=>gsa(slot,pid,q.id,s.id)==='yes');
+    if(anyPY&&allCN) return 'A';
+    if(anyPN&&anyCY) return 'B';
     return 'tie';
   }
-  if (q.type === 'macro-pair') { if (ans[0] === ans[1]) return 'tie'; return ans[0] === 'yes' ? 'A' : 'B'; }
-  if (q.type === 'macro-pair-inv') { if (ans[0] === ans[1]) return 'tie'; return ans[0] === 'yes' ? 'B' : 'A'; }
+  if(q.type==='macro-pair')    { if(ans[0]===ans[1]) return 'tie'; return ans[0]==='yes'?'A':'B'; }
+  if(q.type==='macro-pair-inv'){ if(ans[0]===ans[1]) return 'tie'; return ans[0]==='yes'?'B':'A'; }
   return null;
 }
-
+ 
 // ── scoring ────────────────────────────────────────────────────────────────
-function phaseSlots(judge, phase) {
-  let sA = 0, sB = 0, answered = 0;
-  phase.questions.forEach(q => {
-    let v = q.type === 'comparative' ? getAns(judge, phase.id, q.id) : deriveMacro(judge, phase.id, q);
-    if (!v) return;
+function phSlots(slot,phase){
+  let sA=0,sB=0,answered=0;
+  phase.questions.forEach(q=>{
+    let v=q.type==='comparative'?ga(slot,phase.id,q.id):macro(slot,phase.id,q);
+    if(!v) return;
     answered++;
-    if (v === 'A') sA += 1; else if (v === 'B') sB += 1; else { sA += 0.5; sB += 0.5; }
+    if(v==='A') sA+=1; else if(v==='B') sB+=1; else { sA+=.5;sB+=.5; }
   });
-  if (!answered) return null;
-  return { sA, sB, answered, total: phase.questions.length, verdict: sA > sB ? 'A' : sB > sA ? 'B' : 'tie' };
+  if(!answered) return null;
+  return{sA,sB,answered,total:phase.questions.length,verdict:sA>sB?'A':sB>sA?'B':'tie'};
 }
-function judgeTotal(judge) {
-  let pA = 0, pB = 0, ok = false;
-  state.phases.forEach(p => {
-    const ps = phaseSlots(judge, p); if (!ps) return; ok = true;
-    if (ps.verdict === 'A') pA += 1; else if (ps.verdict === 'B') pB += 1; else { pA += 0.5; pB += 0.5; }
+function judgeTotal(slot){
+  let pA=0,pB=0,ok=false;
+  S.phases.forEach(p=>{ const ps=phSlots(slot,p); if(!ps) return; ok=true;
+    if(ps.verdict==='A') pA+=1; else if(ps.verdict==='B') pB+=1; else { pA+=.5;pB+=.5; }
   });
-  return ok ? { A: pA, B: pB } : null;
+  return ok?{A:pA,B:pB}:null;
 }
-function aggregatePhaseVerdict(phase) {
-  const results = state.judges.map(j => phaseSlots(j, phase)).filter(Boolean);
-  if (!results.length) return null;
-  let vA = 0, vB = 0, vT = 0;
-  results.forEach(r => { if (r.verdict === 'A') vA++; else if (r.verdict === 'B') vB++; else vT++; });
-  return { verdict: vA > vB ? 'A' : vB > vA ? 'B' : 'tie', judges: results.length, vA, vB, vT };
+function aggPhase(phase){
+  const slots=Object.keys(S.judges||{});
+  const r=slots.map(s=>phSlots(s,phase)).filter(Boolean);
+  if(!r.length) return null;
+  let vA=0,vB=0,vT=0;
+  r.forEach(x=>{ if(x.verdict==='A')vA++; else if(x.verdict==='B')vB++; else vT++; });
+  return{verdict:vA>vB?'A':vB>vA?'B':'tie',judges:r.length,vA,vB,vT};
 }
-function aggregateTotal() {
-  const totals = state.judges.map(j => judgeTotal(j)).filter(Boolean);
-  if (!totals.length) return null;
-  return { A: totals.reduce((s, t) => s + t.A, 0) / totals.length, B: totals.reduce((s, t) => s + t.B, 0) / totals.length, judges: totals.length };
+function aggTotal(){
+  const slots=Object.keys(S.judges||{});
+  const t=slots.map(s=>judgeTotal(s)).filter(Boolean);
+  if(!t.length) return null;
+  return{A:t.reduce((s,x)=>s+x.A,0)/t.length,B:t.reduce((s,x)=>s+x.B,0)/t.length,judges:t.length};
 }
-function winnerOf(sc) { if (!sc) return null; return sc.A > sc.B ? 'A' : sc.B > sc.A ? 'B' : 'tie'; }
-function verdictBadge(w) {
-  if (!w) return '';
-  if (w === 'A') return `<span class="pv-badge pv-A">${state.teamA}</span>`;
-  if (w === 'B') return `<span class="pv-badge pv-B">${state.teamB}</span>`;
-  return `<span class="pv-badge pv-tie">Tie</span>`;
+function win(sc){ if(!sc) return null; return sc.A>sc.B?'A':sc.B>sc.A?'B':'tie'; }
+function fmt(n){ return n===Math.floor(n)?n.toFixed(0):n.toFixed(1); }
+ 
+// ── UI helpers ─────────────────────────────────────────────────────────────
+function chip(w,tA,tB){
+  if(!w) return '';
+  const labels={A:tA||S.teamA,B:tB||S.teamB,tie:'Tie'};
+  const cls=w==='A'?'chip-A':w==='B'?'chip-B':'chip-tie';
+  return `<span class="chip ${cls}">${labels[w]}</span>`;
 }
-function roleLabel(role) {
-  return role === 'pro-indicator'
-    ? `<span style="font-size:10px;background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:4px">pro indicator</span>`
-    : `<span style="font-size:10px;background:#fee4d8;color:#7c2d12;padding:1px 6px;border-radius:4px">cons indicator</span>`;
+function rPill(role){ return role==='pro-indicator'?'<span class="rpill rpill-pro">pro</span>':'<span class="rpill rpill-cons">cons</span>'; }
+function isDone(slot,phase){ return phase.questions.every(q=>q.type==='comparative'?!!ga(slot,phase.id,q.id):macro(slot,phase.id,q)!==null); }
+function allDone(slot){ return S.phases.every(p=>isDone(slot,p)); }
+ 
+// get judge display name
+function judgeDisplayName(slot){
+  return S.judges&&S.judges[slot]&&S.judges[slot].name ? S.judges[slot].name : slot;
 }
-function fmtPts(n) { return n === Math.floor(n) ? n.toFixed(0) : n.toFixed(1); }
-
-// ── firebase sync ──────────────────────────────────────────────────────────
-function startSync() {
-  onValue(ref(db, ROOT), snapshot => {
-    const data = snapshot.val();
-    if (data) {
-      if (data.teamA) state.teamA = data.teamA;
-      if (data.teamB) state.teamB = data.teamB;
-      if (data.judges) state.judges = data.judges;
-      // rebuild answers from firebase flat keys
-      if (data.answers) {
-        state.answers = {};
-        Object.entries(data.answers).forEach(([judge, vals]) => {
-          state.answers[judge] = {};
-          Object.entries(vals).forEach(([key, val]) => {
-            // key uses _ as separator, convert back to | format
-            // single answer: phaseId_qId → phaseId|qId
-            // sub answer: phaseId_qId_sId → phaseId|qId|sId
-            const parts = key.split('_');
-            if (parts.length === 2) state.answers[judge][parts[0] + '|' + parts[1]] = val;
-            if (parts.length === 3) state.answers[judge][parts[0] + '|' + parts[1] + '|' + parts[2]] = val;
-          });
-        });
-      }
-    } else {
-      // first run: write defaults
-      fbSet('teamA', state.teamA);
-      fbSet('teamB', state.teamB);
-      fbSet('judges', state.judges);
-    }
-    setSyncStatus('ok');
-    if (!initialized) {
-      initialized = true;
-      renderLogin();
-    } else {
-      if (mode) renderMain();
-    }
-  }, err => { setSyncStatus('err'); });
+ 
+// orator names for a phase
+function oA(pid){ return (S.phaseOratorA&&S.phaseOratorA[pid])||''; }
+function oB(pid){ return (S.phaseOratorB&&S.phaseOratorB[pid])||''; }
+ 
+// phase vs header (judge view)
+function phVsJudge(phase){
+  const a=oA(phase.id), b=oB(phase.id);
+  if(!a&&!b) return '';
+  const aEl=a?`<span style="color:var(--pro);font-weight:500">${a}</span>`:'';
+  const bEl=b?`<span style="color:var(--cons);font-weight:500">${b}</span>`:'';
+  const sep=a&&b?`<span class="ph-vs-sep">vs</span>`:'';
+  return `<div class="ph-vs">${aEl}${sep}${bEl}</div>`;
 }
-
+ 
+// orator vote buttons for judge
+function oratorVoteHTML(slot){
+  const slots_judges = Object.keys(S.judges||{});
+  // collect all orator names across phases
+  const proNames=new Set(), consNames=new Set();
+  S.phases.forEach(p=>{
+    if(oA(p.id)) proNames.add(oA(p.id));
+    if(oB(p.id)) consNames.add(oB(p.id));
+  });
+  if(!proNames.size&&!consNames.size) return '';
+  const myVotes=(S.oratorVotes&&S.oratorVotes[slot])||{};
+  const proBtns=[...proNames].map(n=>`<button class="orator-btn${myVotes.pro===n?' sel-orator':''}" onclick="window._voteOrator('${slot}','pro','${n}')">${n}</button>`).join('');
+  const consBtns=[...consNames].map(n=>`<button class="orator-btn${myVotes.cons===n?' sel-orator':''}" onclick="window._voteOrator('${slot}','cons','${n}')">${n}</button>`).join('');
+  return `<div class="orator-section">
+    <div class="card-lbl">Orator of the Day</div>
+    <div class="orator-pick">
+      <div class="orator-pick-label" style="color:var(--pro)">Best orator — ${S.teamA}</div>
+      <div class="orator-btns">${proBtns||'<span style="font-size:12px;color:var(--text3)">No candidates yet</span>'}</div>
+    </div>
+    <div class="orator-pick">
+      <div class="orator-pick-label" style="color:var(--cons)">Best orator — ${S.teamB}</div>
+      <div class="orator-btns">${consBtns||'<span style="font-size:12px;color:var(--text3)">No candidates yet</span>'}</div>
+    </div>
+  </div>`;
+}
+ 
 // ── LOGIN ──────────────────────────────────────────────────────────────────
-function renderLogin() {
-  document.getElementById('loginView').innerHTML = `
-  <div class="card login-box">
-    <div class="card-title">Access the scorecard</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem">
-      <div>
-        <div style="font-size:12px;color:#888;margin-bottom:4px">Pro team name</div>
-        <input class="input-field" value="${state.teamA}" style="width:100%" oninput="window._setTeam('A',this.value)"/>
+function renderLogin(){
+  const judgeSlots=['Judge 1','Judge 2','Judge 3'];
+  const taken=Object.keys(S.judges||{}).filter(k=>(S.judges[k]||{}).active);
+  const availSlots=judgeSlots.filter(s=>!taken.includes(s));
+  document.getElementById('loginView').innerHTML=`
+  <div class="login-page">
+    <div class="login-box">
+      <div class="login-hero">
+        <div class="glyph">⚖</div>
+        <h1 class="login-title">Debate <em>Scorecard</em></h1>
+        <p class="login-sub">Botta e Risposta · World Cup 2026</p>
       </div>
-      <div>
-        <div style="font-size:12px;color:#888;margin-bottom:4px">Cons team name</div>
-        <input class="input-field" value="${state.teamB}" style="width:100%" oninput="window._setTeam('B',this.value)"/>
-      </div>
-    </div>
-    <select class="input-field login-select" id="loginRole">
-      <option value="">— Select your role —</option>
-      <option value="coordinator">📋 Coordinator</option>
-      <option value="results">🏆 Results panel</option>
-      ${state.judges.map(j => `<option value="judge|${j}">⚖️ ${j}</option>`).join('')}
-    </select>
-    <div class="spacer"></div>
-    <button class="btn-primary" onclick="window._doLogin()" style="width:100%">Enter →</button>
-    <div class="spacer"></div>
-    <button class="btn-primary" style="font-size:12px;color:#888;width:100%" onclick="window._addJudge()">+ Add judge</button>
-  </div>`;
-}
-
-window._setTeam = (t, v) => {
-  if (t === 'A') { state.teamA = v; fbSet('teamA', v); }
-  else { state.teamB = v; fbSet('teamB', v); }
-};
-window._addJudge = () => {
-  const n = prompt('Judge name:'); if (!n || !n.trim()) return;
-  state.judges.push(n.trim());
-  fbSet('judges', state.judges);
-};
-window._doLogin = () => {
-  const v = document.getElementById('loginRole').value; if (!v) return;
-  if (v === 'coordinator') mode = 'coordinator';
-  else if (v === 'results') mode = 'results';
-  else { mode = 'judge'; currentJudge = v.split('|').slice(1).join('|'); }
-  document.getElementById('loginView').style.display = 'none';
-  document.getElementById('mainView').style.display = 'block';
-  currentPhaseIdx = 0; renderMain();
-};
-window._logout = () => {
-  mode = null; currentJudge = null;
-  document.getElementById('loginView').style.display = 'block';
-  document.getElementById('mainView').style.display = 'none';
-  renderLogin();
-};
-
-function renderMain() {
-  if (mode === 'judge') renderJudge();
-  else if (mode === 'coordinator') renderCoordinator();
-  else renderResults();
-}
-
-// ── JUDGE ──────────────────────────────────────────────────────────────────
-function isPhaseDone(judge, phase) {
-  return phase.questions.every(q => q.type === 'comparative' ? !!getAns(judge, phase.id, q.id) : deriveMacro(judge, phase.id, q) !== null);
-}
-
-function renderJudge() {
-  const phase = state.phases[currentPhaseIdx];
-  const el = document.getElementById('mainView');
-  const n = phase.questions.length;
-  const phaseTabs = state.phases.map((p, i) => {
-    const done = isPhaseDone(currentJudge, p);
-    return `<button class="tab${i === currentPhaseIdx ? ' active' : ''}${done ? ' done' : ''}" onclick="window._setPhase(${i})">${p.name}</button>`;
-  }).join('');
-  const qRows = phase.questions.map((q, qi) => {
-    if (q.type.startsWith('macro')) return renderMacroQ(q, phase, n);
-    const ans = getAns(currentJudge, phase.id, q.id);
-    const btns = [['A', state.teamA], ['tie', 'Tie'], ['B', state.teamB]].map(([v, l]) =>
-      `<button class="btn-ans${ans === v ? ' sel-' + v : ''}" onclick="window._ans('${phase.id}','${q.id}','${v}')">${l}</button>`
-    ).join('');
-    return `<div class="q-row">
-      <div class="q-label">${q.text}</div>
-      <div class="q-meta">Slot ${qi + 1}/${n} · equal weight</div>
-      <div class="btn-group">${btns}</div>
-    </div>`;
-  }).join('');
-  const ps = phaseSlots(currentJudge, phase);
-  const preview = ps ? `<div style="margin-top:.75rem;padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1);font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-    <span style="color:#888">Phase so far:</span>
-    <span style="color:#185FA5;font-weight:500">${state.teamA} ${fmtPts(ps.sA)}</span>
-    <span style="color:#888">—</span>
-    <span style="color:#993C1D;font-weight:500">${state.teamB} ${fmtPts(ps.sB)}</span>
-    <span style="color:#888">(of ${ps.total} slots)</span>
-    ${ps.answered === ps.total ? verdictBadge(ps.verdict) : ''}
-  </div>` : '';
-  el.innerHTML = `
-    <div class="topbar">
-      <h2>⚖️ ${currentJudge}</h2>
-      <button class="badge" onclick="window._toggleSummary()">📊 Summary</button>
-      <button class="badge" onclick="window._logout()">← Change</button>
-    </div>
-    <div class="tabs">${phaseTabs}</div>
-    <div class="card">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem;flex-wrap:wrap">
-        <span style="font-size:16px;font-weight:500">${phase.name}</span>
-        <span style="font-size:12px;color:#888;background:#f5f4f0;padding:2px 10px;border-radius:8px">Phase worth 1 point</span>
-      </div>
-      ${qRows}${preview}
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      ${currentPhaseIdx > 0 ? `<button class="btn-primary" onclick="window._setPhase(${currentPhaseIdx - 1})">← Previous</button>` : ''}
-      ${currentPhaseIdx < state.phases.length - 1 ? `<button class="btn-primary" onclick="window._setPhase(${currentPhaseIdx + 1})">Next →</button>` : ''}
-    </div>
-    <div id="judgeSummary"></div>`;
-}
-
-function renderMacroQ(q, phase, totalQ) {
-  const verdict = deriveMacro(currentJudge, phase.id, q);
-  const vLabel = !verdict ? '<span style="font-size:12px;color:#888">pending…</span>' :
-    verdict === 'A' ? `<span class="pv-badge pv-A">${state.teamA}</span>` :
-    verdict === 'B' ? `<span class="pv-badge pv-B">${state.teamB}</span>` :
-    `<span class="pv-badge pv-tie">Tie</span>`;
-  const subRows = q.subs.map(s => {
-    const ans = getSubAns(currentJudge, phase.id, q.id, s.id);
-    const btns = [['yes', 'Yes'], ['no', 'No']].map(([v, l]) =>
-      `<button class="btn-ans${ans === v ? ' sel-' + v : ''}" style="font-size:12px;padding:4px 14px" onclick="window._subAns('${phase.id}','${q.id}','${s.id}','${v}')">${l}</button>`
-    ).join('');
-    return `<div class="macro-sub">
-      <div style="flex:1"><div class="macro-sub-label">${s.text} ${roleLabel(s.role)}</div></div>
-      <div class="btn-group" style="margin-left:8px">${btns}</div>
-    </div>`;
-  }).join('');
-  return `<div class="q-row">
-    <div class="macro-group">
-      <div class="macro-header">
-        <span class="macro-label">Macro-question · ${q.text}</span>
-        <span class="macro-weight">1/${totalQ} of phase</span>
-        ${vLabel}
-      </div>
-      ${subRows}
-    </div>
-  </div>`;
-}
-
-window._ans = (pi, qi, v) => { saveAns(currentJudge, pi, qi, v); renderJudge(); };
-window._subAns = (pi, qi, si, v) => { saveSubAns(currentJudge, pi, qi, si, v); renderJudge(); };
-window._setPhase = i => { currentPhaseIdx = i; renderJudge(); };
-window._toggleSummary = () => {
-  const el = document.getElementById('judgeSummary');
-  if (el && el.innerHTML) { el.innerHTML = ''; return; }
-  const rows = state.phases.map(p => {
-    const ps = phaseSlots(currentJudge, p);
-    return `<div class="phase-verdict-row">
-      <span class="pv-label">${p.name}</span>
-      ${ps ? `<span style="font-size:12px;color:#888">${fmtPts(ps.sA)}–${fmtPts(ps.sB)} slots</span>` : '<span></span>'}
-      ${ps && ps.answered === ps.total ? verdictBadge(ps.verdict) : '<span style="font-size:12px;color:#888">incomplete</span>'}
-      ${ps && ps.answered === ps.total ? `<span class="pts-pill ${ps.verdict === 'A' ? 'pts-A' : ps.verdict === 'B' ? 'pts-B' : 'pts-tie'}">${ps.verdict === 'A' ? '1 pt' : ps.verdict === 'B' ? '0 pts' : '0.5 pts'}</span>` : '<span></span>'}
-    </div>`;
-  }).join('');
-  const tot = judgeTotal(currentJudge); const w = winnerOf(tot);
-  if (el) el.innerHTML = `<div class="card" style="margin-top:1rem">
-    <div class="card-title">My summary</div>${rows}
-    <div style="margin-top:.75rem;padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1)">
-      <div style="font-size:12px;color:#888;margin-bottom:6px">My total (out of 6 points)</div>
-      <div style="display:flex;gap:16px;align-items:baseline">
-        <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#185FA5">${tot ? fmtPts(tot.A) : '—'}</div><div style="font-size:11px;color:#888">${state.teamA}</div></div>
-        <div style="font-size:16px;color:#888">vs</div>
-        <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#993C1D">${tot ? fmtPts(tot.B) : '—'}</div><div style="font-size:11px;color:#888">${state.teamB}</div></div>
-      </div>
-      ${tot ? `<div style="font-size:13px;margin-top:6px">My verdict: <strong>${w === 'A' ? state.teamA : w === 'B' ? state.teamB : 'Tie'}</strong></div>` : ''}
-    </div>
-  </div>`;
-};
-
-// ── RESULTS ────────────────────────────────────────────────────────────────
-function renderResults() {
-  const el = document.getElementById('mainView');
-  const agg = aggregateTotal(); const w = winnerOf(agg);
-  const phaseRows = state.phases.map(p => {
-    const av = aggregatePhaseVerdict(p);
-    return `<div class="phase-verdict-row">
-      <span class="pv-label" style="font-size:14px">${p.name}</span>
-      ${av ? `<span style="font-size:12px;color:#888">${av.vA}–${av.vB}–${av.vT} judges</span>` : '<span></span>'}
-      ${av ? verdictBadge(av.verdict) : '<span style="color:#888;font-size:12px">no votes</span>'}
-      ${av ? `<span class="pts-pill ${av.verdict === 'A' ? 'pts-A' : av.verdict === 'B' ? 'pts-B' : 'pts-tie'}">${av.verdict === 'A' ? '1 pt' : av.verdict === 'B' ? '0 pts' : '0.5 pts'}</span>` : '<span></span>'}
-    </div>`;
-  }).join('');
-  const judgeCards = state.judges.map(j => {
-    const jt = judgeTotal(j); const jw = winnerOf(jt);
-    return `<div class="judge-card">
-      <div class="judge-name-el">${j}</div>
-      <div style="font-size:13px">${jt ? `<span style="color:#185FA5;font-weight:500">${fmtPts(jt.A)}</span> — <span style="color:#993C1D;font-weight:500">${fmtPts(jt.B)}</span>` : ' — '}</div>
-      <div style="font-size:12px;margin-top:4px;font-weight:500">${jt ? (jw === 'A' ? `<span style="color:#185FA5">${state.teamA}</span>` : jw === 'B' ? `<span style="color:#993C1D">${state.teamB}</span>` : '<span>Tie</span>') : 'in progress'}</div>
-    </div>`;
-  }).join('');
-  el.innerHTML = `
-    <div class="topbar"><h2>🏆 Results</h2><button class="badge" onclick="window._logout()">← Back</button></div>
-    <div class="card">
-      <div class="card-title">Final verdict (avg across ${agg ? agg.judges : 0} judges · max 6 pts)</div>
-      <div class="verdict-wrap">
-        <div class="team-col${w === 'A' ? ' winner' : ''}">
-          <div class="team-name" style="color:#185FA5">${state.teamA}</div>
-          <div class="team-pts" style="color:#185FA5">${agg ? fmtPts(agg.A) : '—'}</div>
-          <div style="font-size:11px;color:#888">/ 6 pts</div>
-          ${w === 'A' ? '<div style="font-size:13px;margin-top:6px;color:#185FA5;font-weight:500">✓ Winner</div>' : ''}
-        </div>
-        <div class="vs-col">vs</div>
-        <div class="team-col${w === 'B' ? ' winner-B' : ''}">
-          <div class="team-name" style="color:#993C1D">${state.teamB}</div>
-          <div class="team-pts" style="color:#993C1D">${agg ? fmtPts(agg.B) : '—'}</div>
-          <div style="font-size:11px;color:#888">/ 6 pts</div>
-          ${w === 'B' ? '<div style="font-size:13px;margin-top:6px;color:#993C1D;font-weight:500">✓ Winner</div>' : ''}
+      <div class="card">
+        <div id="loginForms">
+          <div class="field">
+            <label>Access as</label>
+            <select class="inp" id="roleSelect" onchange="window._roleChange()" style="width:100%">
+              <option value="">— Select —</option>
+              <option value="coord">📋  Coordinator</option>
+              ${availSlots.map(s=>`<option value="${s}">⚖  ${s}</option>`).join('')}
+              ${taken.map(s=>`<option value="${s}" disabled>⚖  ${s} (in use)</option>`).join('')}
+            </select>
+          </div>
+          <div id="loginExtra"></div>
+          <button class="btn gold block" onclick="window._doLogin()" style="margin-top:.5rem">Enter →</button>
         </div>
       </div>
-      ${(!agg || w === 'tie') ? '<div style="text-align:center;font-size:14px;color:#888;margin-top:.5rem">Tie</div>' : ''}
     </div>
-    <div class="card"><div class="card-title">Verdict by phase</div>${phaseRows}</div>
-    <div class="card"><div class="card-title">Each judge\'s tally</div><div class="judge-grid">${judgeCards}</div></div>`;
+  </div>`;
 }
-
-// ── COORDINATOR ────────────────────────────────────────────────────────────
-function renderCoordinator() {
-  const el = document.getElementById('mainView');
-  let html = '';
-  if (coordTab === 'results') {
-    const agg = aggregateTotal(); const w = winnerOf(agg);
-    const phaseRows = state.phases.map(p => {
-      const av = aggregatePhaseVerdict(p);
-      return `<div class="phase-verdict-row">
-        <span class="pv-label">${p.name}</span>
-        ${av ? `<span style="font-size:12px;color:#888">${av.judges}/${state.judges.length} judges</span>` : '<span style="color:#888;font-size:12px">no votes yet</span>'}
-        ${av ? verdictBadge(av.verdict) : ''}
-        ${av ? `<span class="pts-pill ${av.verdict === 'A' ? 'pts-A' : av.verdict === 'B' ? 'pts-B' : 'pts-tie'}">${av.verdict === 'A' ? '1 pt' : av.verdict === 'B' ? '0 pts' : '0.5 pts'}</span>` : '<span></span>'}
-      </div>`;
-    }).join('');
-    const judgeCards = state.judges.map(j => {
-      const jt = judgeTotal(j); const jw = winnerOf(jt);
-      return `<div class="judge-card">
-        <div class="judge-name-el">${j}</div>
-        <div style="font-size:13px">${jt ? `<span style="color:#185FA5;font-weight:500">${fmtPts(jt.A)}</span> — <span style="color:#993C1D;font-weight:500">${fmtPts(jt.B)}</span>` : ' — '}</div>
-        <div style="font-size:12px;margin-top:4px">${jt ? (jw === 'A' ? `<span style="color:#185FA5">${state.teamA}</span>` : jw === 'B' ? `<span style="color:#993C1D">${state.teamB}</span>` : 'Tie') : 'in progress'}</div>
-      </div>`;
-    }).join('');
-    html = `
-      <div class="card"><div class="card-title">Phase overview</div>${phaseRows}
-        ${agg ? `<div style="margin-top:.75rem;padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1);font-size:14px">
-          Avg total: <strong style="color:#185FA5">${state.teamA} ${fmtPts(agg.A)}</strong> — <strong style="color:#993C1D">${state.teamB} ${fmtPts(agg.B)}</strong>
-          &nbsp;→&nbsp;<strong>${w === 'A' ? state.teamA : w === 'B' ? state.teamB : 'Tie'}</strong></div>` : ''}
-      </div>
-      <div class="card"><div class="card-title">Judges status</div><div class="judge-grid">${judgeCards}</div></div>
-      <button class="btn-primary btn-danger" onclick="window._resetVotes()" style="font-size:12px">Clear all votes</button>`;
+ 
+window._roleChange=()=>{
+  const v=document.getElementById('roleSelect').value;
+  const el=document.getElementById('loginExtra');
+  if(!v){ el.innerHTML=''; return; }
+  if(v==='coord'){
+    el.innerHTML=`
+      <div class="field"><label>Your name</label><input class="inp" id="coordName" placeholder="Coordinator name" style="width:100%"/></div>
+      <div class="field"><label>PIN</label><input class="inp" type="password" id="coordPin" placeholder="Enter coordinator PIN" style="width:100%"/></div>`;
+  } else {
+    el.innerHTML=`<div class="field"><label>Your name</label><input class="inp" id="judgeName" placeholder="Enter your name" style="width:100%"/></div>`;
   }
-  if (coordTab === 'config') {
-    const phaseList = state.phases.map((p, pi) => {
-      const qRows = p.questions.map((q, qi) => {
-        const typeOpts = ['comparative', 'macro-triple', 'macro-pair', 'macro-pair-inv'].map(t =>
-          `<option value="${t}"${q.type === t ? ' selected' : ''}>${t}</option>`).join('');
-        let subRows = '';
-        if (q.type.startsWith('macro') && q.subs) {
-          subRows = `<div style="margin:4px 0 4px 12px;padding:8px;background:#f5f4f0;border-radius:8px;border:0.5px solid rgba(0,0,0,0.1)">
-            <div style="font-size:11px;color:#888;margin-bottom:4px">Sub-questions (role logic only)</div>
-            ${q.subs.map((s, si) => `
-              <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:4px;align-items:center;margin-bottom:3px">
-                <input class="input-field" value="${s.text}" oninput="window._updSub(${pi},${qi},${si},'text',this.value)" style="font-size:11px"/>
-                <select class="input-field" onchange="window._updSub(${pi},${qi},${si},'role',this.value)" style="font-size:11px">
-                  <option value="pro-indicator"${s.role === 'pro-indicator' ? ' selected' : ''}>pro</option>
-                  <option value="cons-indicator"${s.role === 'cons-indicator' ? ' selected' : ''}>cons</option>
-                </select>
-                <button class="btn-primary btn-danger" onclick="window._remSub(${pi},${qi},${si})" style="font-size:11px;padding:2px 6px">✕</button>
-              </div>`).join('')}
-            <button class="btn-primary" style="font-size:11px;margin-top:4px" onclick="window._addSub(${pi},${qi})">+ Sub-question</button>
+};
+ 
+window._doLogin=()=>{
+  const v=document.getElementById('roleSelect').value; if(!v) return;
+  if(v==='coord'){
+    const name=(document.getElementById('coordName')||{}).value||'';
+    const pin=(document.getElementById('coordPin')||{}).value||'';
+    const correctPin=S.coord&&S.coord.pin?S.coord.pin:'admin';
+    if(pin!==correctPin){ alert('Wrong PIN'); return; }
+    mode='coord'; myName=name||'Coordinator';
+    fbSet('coord/name',myName);
+  } else {
+    const name=(document.getElementById('judgeName')||{}).value||'';
+    if(!name.trim()){ alert('Please enter your name'); return; }
+    mode='judge'; mySlot=v; myName=name.trim();
+    // mark slot as active
+    if(!S.judges) S.judges={};
+    S.judges[mySlot]={name:myName, active:true, timestamps:{}};
+    fbSet('judges/'+mySlot,{name:myName,active:true,timestamps:{}});
+  }
+  document.getElementById('loginView').style.display='none';
+  document.getElementById('mainView').style.display='block';
+  curPhase=0; renderMain();
+};
+ 
+// ── RENDER MAIN ────────────────────────────────────────────────────────────
+function renderMain(){
+  if(mode==='coord') renderCoord();
+  else renderJudge();
+}
+ 
+// ── JUDGE VIEW ─────────────────────────────────────────────────────────────
+function renderJudge(){
+  const openIdx=S.phases.findIndex(p=>p.id===S.openPhase);
+  const phase=S.phases[curPhase];
+  const n=phase.questions.length;
+ 
+  // tabs — locked if beyond openPhase
+  const tabs=S.phases.map((p,i)=>{
+    const done=isDone(mySlot,p);
+    const locked=i>openIdx;
+    return `<button class="ptab${i===curPhase?' active':''}${done?' done':''}${locked?' locked':''}"
+      onclick="${locked?'':'window._setPhase('+i+')'}">${p.name}</button>`;
+  }).join('');
+ 
+  // if current phase locked, show waiting
+  if(curPhase>openIdx){
+    document.getElementById('mainView').innerHTML=`<div class="wrap">
+      <div class="topbar"><div class="topbar-title serif">⚖ ${myName}</div></div>
+      <div class="ptabs">${tabs}</div>
+      <div class="card"><div class="waiting">
+        <div class="waiting-glyph">⏳</div>
+        <div class="waiting-title">Phase not yet open</div>
+        <div class="waiting-sub">The coordinator will open this phase shortly</div>
+      </div></div>
+    </div>`;
+    return;
+  }
+ 
+  const rows=phase.questions.map((q,qi)=>{
+    if(q.type.startsWith('macro')) return macroRow(q,phase,n);
+    const ans=ga(mySlot,phase.id,q.id);
+    const btns=[['A',S.teamA],['tie','Tie'],['B',S.teamB]].map(([v,l])=>
+      `<button class="ans-btn${ans===v?' sel-'+v:''}" onclick="window._ans('${phase.id}','${q.id}','${v}')">${l}</button>`
+    ).join('');
+    return `<div class="qrow">
+      <div class="qtext">${q.text}</div>
+      <div class="qmeta">Slot ${qi+1} of ${n}</div>
+      <div class="brow">${btns}</div>
+    </div>`;
+  }).join('');
+ 
+  const ps=phSlots(mySlot,phase);
+  const preview=ps?`<div class="ppreview">
+    <span style="color:var(--text3);font-size:10px;letter-spacing:.06em;text-transform:uppercase">Phase:</span>
+    <span style="color:var(--pro)">${S.teamA} ${fmt(ps.sA)}</span>
+    <span style="color:var(--text3)">—</span>
+    <span style="color:var(--cons)">${S.teamB} ${fmt(ps.sB)}</span>
+    ${ps.answered===ps.total?chip(ps.verdict):''}
+  </div>`:'';
+ 
+  const done=allDone(mySlot);
+  // timestamps for completed phase
+  const nowTs=ps&&ps.answered===ps.total&&!(S.judges&&S.judges[mySlot]&&S.judges[mySlot].timestamps&&S.judges[mySlot].timestamps[phase.id]);
+  if(nowTs){ fbSet('judges/'+mySlot+'/timestamps/'+phase.id,new Date().toISOString()); }
+ 
+  document.getElementById('mainView').innerHTML=`<div class="wrap">
+    <div class="topbar">
+      <div class="topbar-title serif">⚖ ${myName}</div>
+      <button class="btn sm" onclick="window._toggleSum()">Summary</button>
+    </div>
+    <div class="ptabs">${tabs}</div>
+    <div class="card">
+      <div class="ph">
+        <div class="ph-name">${phase.name}</div>
+        ${phVsJudge(phase)}
+      </div>
+      ${rows}${preview}
+    </div>
+    <div class="flow-btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:.25rem">
+      ${curPhase>0?`<button class="btn" onclick="window._setPhase(${curPhase-1})">← Previous</button>`:''}
+      ${curPhase<openIdx?`<button class="btn gold" onclick="window._setPhase(${curPhase+1})">Next →</button>`:''}
+    </div>
+    <div id="jsum"></div>
+    ${done?`<div class="thankyou-bar"><span class="thankyou-txt">Thank you!</span><span style="font-size:13px;color:var(--text2)">Your scorecard is complete.</span></div>`:''}
+  </div>`;
+}
+ 
+function macroRow(q,phase,totalQ){
+  const v=macro(mySlot,phase.id,q);
+  const vl=!v?'<span style="font-size:10px;color:var(--text3);font-family:\'DM Mono\',monospace">pending</span>':chip(v);
+  const subs=q.subs.map(s=>{
+    const ans=gsa(mySlot,phase.id,q.id,s.id);
+    const btns=[['yes','Yes'],['no','No']].map(([sv,sl])=>
+      `<button class="ans-btn${ans===sv?' sel-'+sv:''}" style="font-size:11px;padding:5px 12px" onclick="window._sub('${phase.id}','${q.id}','${s.id}','${sv}')">${sl}</button>`
+    ).join('');
+    return `<div class="msub"><div class="msub-text">${s.text} ${rPill(s.role)}</div><div class="brow">${btns}</div></div>`;
+  }).join('');
+  return `<div class="qrow"><div class="macro">
+    <div class="macro-top"><span class="macro-title">${q.text}</span><span style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">1/${totalQ}</span>${vl}</div>
+    ${subs}
+  </div></div>`;
+}
+ 
+window._ans=(pi,qi,v)=>{ setA(mySlot,pi,qi,v); renderJudge(); };
+window._sub=(pi,qi,si,v)=>{ setSA(mySlot,pi,qi,si,v); renderJudge(); };
+window._setPhase=i=>{ curPhase=i; renderJudge(); };
+window._voteOrator=(slot,team,name)=>{
+  if(!S.oratorVotes) S.oratorVotes={};
+  if(!S.oratorVotes[slot]) S.oratorVotes[slot]={};
+  S.oratorVotes[slot][team]=name;
+  fbSet('oratorVotes/'+slot+'/'+team,name);
+  renderJudge();
+};
+ 
+window._toggleSum=()=>{
+  const el=document.getElementById('jsum');
+  if(el&&el.innerHTML){el.innerHTML='';return;}
+  const rows=S.phases.map(p=>{
+    const ps=phSlots(mySlot,p);
+    const ts=S.judges&&S.judges[mySlot]&&S.judges[mySlot].timestamps&&S.judges[mySlot].timestamps[p.id];
+    return `<div class="sumrow">
+      <span style="color:var(--text2)">${p.name}</span>
+      ${ps&&ps.answered===ps.total?chip(ps.verdict):'<span style="font-size:10px;color:var(--text3)">—</span>'}
+      ${ts?`<span class="mono" style="font-size:10px;color:var(--text3)">${new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>`:'<span></span>'}
+    </div>`;
+  }).join('');
+  const tot=judgeTotal(mySlot); const w=win(tot);
+  const ov=(S.oratorVotes&&S.oratorVotes[mySlot])||{};
+  const oratorSummary=Object.keys(ov).length?`<div class="div"></div>
+    <div style="font-size:12px;color:var(--text2)">
+      ${ov.pro?`<div style="margin-bottom:4px">Best orator <span style="color:var(--pro)">${S.teamA}</span>: <strong style="color:var(--gold)">${ov.pro}</strong></div>`:''}
+      ${ov.cons?`<div>Best orator <span style="color:var(--cons)">${S.teamB}</span>: <strong style="color:var(--gold)">${ov.cons}</strong></div>`:''}
+    </div>`:'';
+  if(el) el.innerHTML=`<div class="div"></div><div class="card">
+    <div class="card-lbl">My scorecard</div>
+    ${rows}
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap">
+      <div style="text-align:center"><div class="mono" style="font-size:28px;color:var(--pro)">${tot?fmt(tot.A):'—'}</div><div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:.06em">${S.teamA}</div></div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--text3)">vs</div>
+      <div style="text-align:center"><div class="mono" style="font-size:28px;color:var(--cons)">${tot?fmt(tot.B):'—'}</div><div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:.06em">${S.teamB}</div></div>
+      ${tot?`<div style="margin-left:auto">${chip(w)}</div>`:''}
+    </div>
+    ${oratorSummary}
+    ${oratorVoteHTML(mySlot)}
+  </div>`;
+};
+ 
+// ── COORDINATOR VIEW ───────────────────────────────────────────────────────
+function renderCoord(){
+  let html='';
+ 
+  if(ctab==='results'){
+    const agg=aggTotal(); const w=win(agg);
+    // phase rows with orator inline editors
+    const phRows=S.phases.map((p,pi)=>{
+      const av=aggPhase(p);
+      const a=oA(p.id), b=oB(p.id);
+      // inline orator editor for coord
+      const orA=`<div class="orator-inline">
+        ${a?`<span style="color:var(--pro);font-size:12px;font-weight:500;cursor:pointer" onclick="window._editOrator('${p.id}','A')">${a}</span>`
+           :`<input class="orator-edit-inp" placeholder="${S.teamA} orator" id="oiA_${p.id}" onblur="window._saveOrator('${p.id}','A',this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>`}
+      </div>`;
+      const orB=`<div class="orator-inline">
+        ${b?`<span style="color:var(--cons);font-size:12px;font-weight:500;cursor:pointer" onclick="window._editOrator('${p.id}','B')">${b}</span>`
+           :`<input class="orator-edit-inp" placeholder="${S.teamB} orator" id="oiB_${p.id}" onblur="window._saveOrator('${p.id}','B',this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>`}
+      </div>`;
+      // timestamps
+      const allSlots=Object.keys(S.judges||{});
+      const tsHtml=allSlots.map(slot=>{
+        const ts=S.judges&&S.judges[slot]&&S.judges[slot].timestamps&&S.judges[slot].timestamps[p.id];
+        const jname=judgeDisplayName(slot);
+        return ts?`<span class="mono" style="font-size:9px;color:var(--text3)">${jname}: ${new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>`:'';
+      }).filter(Boolean).join(' · ');
+      return `<div class="pvr">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="pvr-label">${p.name}</span>
+            <span style="font-size:10px;color:var(--text3)">|</span>
+            ${orA}<span style="font-size:10px;color:var(--text3)">vs</span>${orB}
+          </div>
+          ${tsHtml?`<div style="margin-top:3px">${tsHtml}</div>`:''}
+        </div>
+        ${av?chip(av.verdict):'<span style="font-size:10px;color:var(--text3)">—</span>'}
+      </div>`;
+    }).join('');
+ 
+    // judge cards with status
+    const allSlots=Object.keys(S.judges||{});
+    const jCards=allSlots.length?allSlots.map(slot=>{
+      const jt=judgeTotal(slot); const jw=win(jt);
+      const completedCount=S.phases.filter(p=>isDone(slot,p)).length;
+      return `<div class="jcard">
+        <div class="jcard-name">${judgeDisplayName(slot)}<span class="mono" style="font-size:10px;color:var(--text3);margin-left:6px">${slot}</span></div>
+        <div class="jcard-score">${jt?`<span style="color:var(--pro)">${fmt(jt.A)}</span> <span style="color:var(--text3)">—</span> <span style="color:var(--cons)">${fmt(jt.B)}</span>`:'<span style="color:var(--text3)">—</span>'}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          ${jt?chip(jw):'<span class="mono" style="font-size:10px;color:var(--text3)">in progress</span>'}
+          <span class="mono" style="font-size:10px;color:var(--text3)">${completedCount}/${S.phases.length} phases</span>
+        </div>
+      </div>`;
+    }).join(''):`<span style="font-size:12px;color:var(--text3)">No judges connected yet</span>`;
+ 
+    // orator of day aggregated results
+    const allOratorVotes=S.oratorVotes||{};
+    const proCount={}, consCount={};
+    Object.values(allOratorVotes).forEach(v=>{ if(v.pro) proCount[v.pro]=(proCount[v.pro]||0)+1; if(v.cons) consCount[v.cons]=(consCount[v.cons]||0)+1; });
+    const proWinner=Object.entries(proCount).sort((a,b)=>b[1]-a[1])[0];
+    const consWinner=Object.entries(consCount).sort((a,b)=>b[1]-a[1])[0];
+    const oratorResults=(proWinner||consWinner)?`<div class="card">
+      <div class="card-lbl">Orator of the Day — Votes</div>
+      ${proWinner?`<div style="margin-bottom:.5rem;font-size:13px"><span style="color:var(--pro)">${S.teamA}:</span> <strong style="color:var(--gold)">${proWinner[0]}</strong> <span class="mono" style="font-size:11px;color:var(--text3)">(${proWinner[1]} votes)</span></div>`:''}
+      ${consWinner?`<div style="font-size:13px"><span style="color:var(--cons)">${S.teamB}:</span> <strong style="color:var(--gold)">${consWinner[0]}</strong> <span class="mono" style="font-size:11px;color:var(--text3)">(${consWinner[1]} votes)</span></div>`:''}
+    </div>`:'';
+ 
+    html=`
+      <div class="card">
+        <div class="card-lbl">Live overview · max 6 pts</div>
+        ${phRows}
+        ${agg?`<div class="div"></div><div style="font-size:13px">Total avg: <strong style="color:var(--pro)">${S.teamA} ${fmt(agg.A)}</strong> — <strong style="color:var(--cons)">${S.teamB} ${fmt(agg.B)}</strong> → ${chip(w)}</div>`:''}
+      </div>
+      <div class="card">
+        <div class="card-lbl">Verdict — full scorecard</div>
+        <div class="vhero">
+          <div class="vteam${w==='A'?' win-A':''}">
+            <div class="vteam-name" style="color:var(--pro)">${S.teamA}</div>
+            <div class="vteam-pts" style="color:var(--pro)">${agg?fmt(agg.A):'—'}</div>
+            <div class="vteam-sub">/ 6 pts</div>
+            ${w==='A'?'<div class="vwinner" style="color:var(--pro)">✓ Winner</div>':''}
+          </div>
+          <div class="vs-glyph">vs</div>
+          <div class="vteam${w==='B'?' win-B':''}">
+            <div class="vteam-name" style="color:var(--cons)">${S.teamB}</div>
+            <div class="vteam-pts" style="color:var(--cons)">${agg?fmt(agg.B):'—'}</div>
+            <div class="vteam-sub">/ 6 pts</div>
+            ${w==='B'?'<div class="vwinner" style="color:var(--cons)">✓ Winner</div>':''}
+          </div>
+        </div>
+        ${(!agg||w==='tie')?'<div style="text-align:center;font-family:\'Playfair Display\',serif;font-size:16px;font-style:italic;color:var(--text3)">Tie</div>':''}
+      </div>
+      <div class="card"><div class="card-lbl">Judges</div><div class="jgrid">${jCards}</div></div>
+      ${oratorResults}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:.5rem">
+        <button class="btn sm danger" onclick="window._resetVotes()">Clear all votes</button>
+        <button class="btn sm" onclick="window.print()">Export / Print</button>
+      </div>`;
+  }
+ 
+  if(ctab==='settings'){
+    const phaseControl=S.phases.map((p,i)=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+        <span style="flex:1;font-size:13px;color:var(--text2)">${p.name}</span>
+        <span class="mono" style="font-size:10px;color:var(--text3)">${S.phases.findIndex(x=>x.id===S.openPhase)>=i?'open':'locked'}</span>
+        ${S.openPhase===p.id?`<span class="chip chip-gold">Current</span>`:`<button class="btn sm" onclick="window._openPhase('${p.id}')">Open</button>`}
+      </div>`).join('');
+ 
+    const cfgPhases=S.phases.map((p,pi)=>{
+      const qRows=p.questions.map((q,qi)=>{
+        const typeOpts=['comparative','macro-triple','macro-pair','macro-pair-inv'].map(t=>`<option value="${t}"${q.type===t?' selected':''}>${t}</option>`).join('');
+        let subRows='';
+        if(q.type.startsWith('macro')&&q.subs){
+          subRows=`<div class="cfg-sub">
+            <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Sub-questions</div>
+            ${q.subs.map((s,si)=>`<div class="cfg-subrow">
+              <input class="inp" value="${s.text}" oninput="window._updSub(${pi},${qi},${si},'text',this.value)" style="font-size:11px"/>
+              <select class="inp" onchange="window._updSub(${pi},${qi},${si},'role',this.value)" style="font-size:11px">
+                <option value="pro-indicator"${s.role==='pro-indicator'?' selected':''}>pro</option>
+                <option value="cons-indicator"${s.role==='cons-indicator'?' selected':''}>cons</option>
+              </select>
+              <button class="btn sm danger" onclick="window._remSub(${pi},${qi},${si})">✕</button>
+            </div>`).join('')}
+            <button class="btn sm" style="margin-top:6px" onclick="window._addSub(${pi},${qi})">+ sub</button>
           </div>`;
         }
-        return `<div style="margin-bottom:6px">
-          <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;margin-bottom:4px">
-            <input class="input-field" value="${q.text}" oninput="window._updQ(${pi},${qi},'text',this.value)" style="font-size:12px"/>
-            <select class="input-field" onchange="window._updQ(${pi},${qi},'type',this.value)" style="font-size:11px">${typeOpts}</select>
-            <span style="font-size:11px;color:#888">1/${p.questions.length}</span>
-            <button class="btn-primary btn-danger" onclick="window._remQ(${pi},${qi})" style="font-size:12px;padding:4px 8px">✕</button>
-          </div>${subRows}
-        </div>`;
+        return `<div style="margin-bottom:6px"><div class="cfg-row">
+          <input class="inp" value="${q.text}" oninput="window._updQ(${pi},${qi},'text',this.value)" style="font-size:12px"/>
+          <select class="inp" onchange="window._updQ(${pi},${qi},'type',this.value)" style="font-size:11px">${typeOpts}</select>
+          <span class="mono" style="font-size:10px;color:var(--text3)">1/${p.questions.length}</span>
+          <button class="btn sm danger" onclick="window._remQ(${pi},${qi})">✕</button>
+        </div>${subRows}</div>`;
       }).join('');
       return `<div class="card" style="margin-bottom:.75rem">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:.5rem">
-          <input class="input-field" value="${p.name}" oninput="window._updP(${pi},'name',this.value)" style="font-weight:500;font-size:14px;flex:1"/>
-          <span style="font-size:12px;color:#888">1 point · ${p.questions.length} equal slots</span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:.875rem">
+          <input class="inp" value="${p.name}" oninput="window._updP(${pi},'name',this.value)" style="font-size:14px;font-weight:500;flex:1"/>
+          <span class="mono" style="font-size:10px;color:var(--gold)">1 PT · ${p.questions.length} slots</span>
         </div>
         ${qRows}
-        <button class="btn-primary" style="font-size:12px;margin-top:.5rem" onclick="window._addQ(${pi})">+ Add question</button>
+        <button class="btn sm" onclick="window._addQ(${pi})" style="margin-top:4px">+ question</button>
       </div>`;
     }).join('');
-    html = `<div style="font-size:12px;color:#888;margin-bottom:.75rem">Each phase is worth 1 point. Questions are equal slots within the phase.</div>
-      ${phaseList}
-      <div style="padding-top:.75rem;border-top:0.5px solid rgba(0,0,0,0.1)">
-        <button class="btn-primary btn-danger" onclick="if(confirm('Full reset? All data will be lost.'))window._hardReset()">Full reset</button>
-      </div>`;
+ 
+    html=`
+      <div class="card">
+        <div class="card-lbl">Debate settings</div>
+        <div class="field" style="margin-bottom:.75rem">
+          <label>Topic / Motion</label>
+          <input class="inp" value="${S.topic||''}" placeholder="Enter the debate topic…" oninput="window._setTopic(this.value)" style="width:100%"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.75rem">
+          <div class="field" style="margin:0">
+            <label style="color:var(--pro)">Pro team name</label>
+            <input class="inp" value="${S.teamA}" oninput="window._setTeam('A',this.value)" style="width:100%"/>
+          </div>
+          <div class="field" style="margin:0">
+            <label style="color:var(--cons)">Cons team name</label>
+            <input class="inp" value="${S.teamB}" oninput="window._setTeam('B',this.value)" style="width:100%"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Coordinator PIN (current: ${S.coord&&S.coord.pin?S.coord.pin:'admin'})</label>
+          <input class="inp" type="password" placeholder="New PIN (leave blank to keep)" id="newPin" style="width:100%"/>
+          <button class="btn sm" style="margin-top:6px" onclick="window._setPin()">Update PIN</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Phase control</div>
+        ${phaseControl}
+      </div>
+      <div class="card-lbl" style="margin-top:1rem">Phases & Questions</div>
+      ${cfgPhases}
+      <div class="div"></div>
+      <button class="btn sm danger" onclick="if(confirm('Full reset? All data will be lost.'))window._hardReset()">Full reset</button>`;
   }
-  el.innerHTML = `
+ 
+  document.getElementById('mainView').innerHTML=`<div class="wrap">
     <div class="topbar">
-      <h2>📋 Coordinator</h2>
-      <button class="badge${coordTab === 'results' ? ' active' : ''}" onclick="window._setCoordTab('results')">Results</button>
-      <button class="badge${coordTab === 'config' ? ' active' : ''}" onclick="window._setCoordTab('config')">Configure</button>
-      <button class="badge" onclick="window._logout()">← Change</button>
-    </div>${html}`;
+      <div class="topbar-title serif">📋 ${myName}</div>
+      <button class="btn sm${ctab==='results'?' gold':''}" onclick="window._setCtab('results')">Results</button>
+      <button class="btn sm${ctab==='settings'?' gold':''}" onclick="window._setCtab('settings')">Settings</button>
+    </div>
+    ${html}
+  </div>`;
 }
-
-window._setCoordTab = t => { coordTab = t; renderCoordinator(); };
-window._updP = (pi, k, v) => { state.phases[pi][k] = v; fbSet('phases/' + pi + '/' + k, v); renderCoordinator(); };
-window._updQ = (pi, qi, k, v) => {
-  state.phases[pi].questions[qi][k] = v;
-  if (k === 'type' && v.startsWith('macro') && !state.phases[pi].questions[qi].subs)
-    state.phases[pi].questions[qi].subs = [{ id: 's' + (nextSId++), text: 'Sub-question', role: 'pro-indicator' }];
-  fbSet('phases', state.phases); renderCoordinator();
+ 
+// ── orator inline edit ─────────────────────────────────────────────────────
+window._editOrator=(pid,team)=>{
+  if(team==='A'){ if(!S.phaseOratorA) S.phaseOratorA={}; delete S.phaseOratorA[pid]; fbSet('phaseOratorA/'+pid,null); }
+  else          { if(!S.phaseOratorB) S.phaseOratorB={}; delete S.phaseOratorB[pid]; fbSet('phaseOratorB/'+pid,null); }
+  renderCoord();
 };
-window._updSub = (pi, qi, si, k, v) => { state.phases[pi].questions[qi].subs[si][k] = v; fbSet('phases', state.phases); renderCoordinator(); };
-window._addSub = (pi, qi) => { state.phases[pi].questions[qi].subs.push({ id: 's' + (nextSId++), text: 'New sub-question', role: 'pro-indicator' }); fbSet('phases', state.phases); renderCoordinator(); };
-window._remSub = (pi, qi, si) => { state.phases[pi].questions[qi].subs.splice(si, 1); fbSet('phases', state.phases); renderCoordinator(); };
-window._addQ = pi => { state.phases[pi].questions.push({ id: 'q' + (nextQId++), type: 'comparative', text: 'New question' }); fbSet('phases', state.phases); renderCoordinator(); };
-window._remQ = (pi, qi) => { state.phases[pi].questions.splice(qi, 1); fbSet('phases', state.phases); renderCoordinator(); };
-window._resetVotes = () => { if (!confirm('Clear all votes?')) return; state.answers = {}; fbRemove('answers'); renderCoordinator(); };
-window._hardReset = () => { fbRemove('').then(() => location.reload()); };
-
-// ── start ──────────────────────────────────────────────────────────────────
+window._saveOrator=(pid,team,val)=>{
+  if(!val.trim()) return;
+  if(team==='A'){ if(!S.phaseOratorA) S.phaseOratorA={}; S.phaseOratorA[pid]=val.trim(); fbSet('phaseOratorA/'+pid,val.trim()); }
+  else          { if(!S.phaseOratorB) S.phaseOratorB={}; S.phaseOratorB[pid]=val.trim(); fbSet('phaseOratorB/'+pid,val.trim()); }
+  renderCoord();
+};
+ 
+// ── coord helpers ──────────────────────────────────────────────────────────
+window._setCtab=t=>{ ctab=t; renderCoord(); };
+window._setTopic=v=>{ S.topic=v; document.getElementById('hdrTopic').textContent=v; fbSet('topic',v); };
+window._setTeam=(t,v)=>{ if(t==='A'){S.teamA=v;fbSet('teamA',v);}else{S.teamB=v;fbSet('teamB',v);} };
+window._setPin=()=>{ const v=document.getElementById('newPin').value; if(!v.trim()) return; S.coord.pin=v.trim(); fbSet('coord/pin',v.trim()); alert('PIN updated.'); };
+window._openPhase=pid=>{ S.openPhase=pid; fbSet('openPhase',pid); renderCoord(); };
+window._updP=(pi,k,v)=>{ S.phases[pi][k]=v; fbSet('phases/'+pi+'/'+k,v); renderCoord(); };
+window._updQ=(pi,qi,k,v)=>{
+  S.phases[pi].questions[qi][k]=v;
+  if(k==='type'&&v.startsWith('macro')&&!S.phases[pi].questions[qi].subs)
+    S.phases[pi].questions[qi].subs=[{id:'s'+(nextSId++),text:'Sub-question',role:'pro-indicator'}];
+  fbSet('phases',S.phases); renderCoord();
+};
+window._updSub=(pi,qi,si,k,v)=>{ S.phases[pi].questions[qi].subs[si][k]=v; fbSet('phases',S.phases); renderCoord(); };
+window._addSub=(pi,qi)=>{ S.phases[pi].questions[qi].subs.push({id:'s'+(nextSId++),text:'New sub-question',role:'pro-indicator'}); fbSet('phases',S.phases); renderCoord(); };
+window._remSub=(pi,qi,si)=>{ S.phases[pi].questions[qi].subs.splice(si,1); fbSet('phases',S.phases); renderCoord(); };
+window._addQ=pi=>{ S.phases[pi].questions.push({id:'q'+(nextQId++),type:'comparative',text:'New question'}); fbSet('phases',S.phases); renderCoord(); };
+window._remQ=(pi,qi)=>{ S.phases[pi].questions.splice(qi,1); fbSet('phases',S.phases); renderCoord(); };
+window._resetVotes=()=>{ if(!confirm('Clear all votes?')) return; S.answers={}; S.oratorVotes={}; fbDel('answers'); fbDel('oratorVotes'); fbDel('judges'); S.judges={}; renderCoord(); };
+window._hardReset=()=>{ fbDel('').then(()=>location.reload()); };
+ 
 startSync();
 </script>
 </body>
 </html>
+ 
